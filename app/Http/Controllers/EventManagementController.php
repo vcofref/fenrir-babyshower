@@ -85,7 +85,7 @@ class EventManagementController extends Controller
 
     private function owner(Request $request, Event $event): void
     {
-        abort_unless((string) $event->owner_id === (string) $request->user()->id && ! in_array($event->status, ['closing', 'deleted', 'cancelled'], true), 404);
+        abort_unless((string) $event->owner_id === (string) $request->user()->id && $request->user()->can('view', $event), 404);
     }
 
     private function data(Request $request): array

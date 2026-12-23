@@ -56,7 +56,7 @@ main/qa exigen PR y checks foundation/promotion, rama actualizada y conversacion
 
 ## Validación y operación
 
-39 pruebas/419 aserciones aprobadas: 33 anteriores y seis nuevas básicas. Pint en 76 archivos, build Vite, HTTP, MongoDB/Redis y smoke de worker/correo correctos. Recorrido integrado comprobado: publicar, portada, invitación/OTP, RSVP, reservar, privacidad del organizador, purga de imágenes y dos notificaciones. No se enviaron correos reales.
+39 pruebas/420 aserciones aprobadas: 33 anteriores y seis nuevas básicas. Pint en 76 archivos, build Vite, HTTP, MongoDB/Redis y smoke de worker/correo correctos. Recorrido integrado comprobado: publicar, portada, invitación/OTP, RSVP, reservar, privacidad del organizador, purga de imágenes y dos notificaciones. No se enviaron correos reales. Edición/portada/cancelación del propietario también comprueban la Policy y vencimiento.
 
 La integración detectó una caché de Pint que omitía una modificación de formato. Se corrigió el archivo y verify.ps1 usa una ruta de caché nueva por ejecución; la validación independiente de los 76 archivos aprobó. No atribuir aprobación remota a los commits intermedios fallidos.
 

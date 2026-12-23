@@ -19,5 +19,7 @@ class EventManagementTest extends AccessTestCase
         $this->signIn(User::factory()->create())->get('/events/'.$event->id.'/edit')->assertNotFound();
         $this->signIn($owner)->post('/events/'.$event->id.'/cancel')->assertRedirect('/dashboard');
         $this->get('/events/'.$event->id)->assertNotFound();
+        $expired = $this->eventFor($owner, ['delete_at' => now()->subSecond()]);
+        $this->get('/events/'.$expired->id.'/edit')->assertNotFound();
     }
 }
