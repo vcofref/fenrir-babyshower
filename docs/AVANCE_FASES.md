@@ -45,3 +45,9 @@ Sección informativa de aportes disponible en /contribute, sin cobros ni publici
 Diseño responsivo con paleta pastel de baby shower, ilustración SVG propia, marca compartida y nueva portada. Navegación y formularios unificados; panel de eventos con tarjetas/estado vacío, galería de regalos con disponibilidad, filtros agrupados, editor de regalos a dos columnas y estadísticas de invitados. Se conservan los flujos existentes y el aislamiento de entornos.
 
 Comprobación básica: build Vite de todos los componentes y suite existente (39 pruebas, 422 aserciones) aprobados; Pint y comprobaciones de entorno. Revisión visual de portada escritorio/móvil y registro en móvil hasta 320 px, sin desbordamiento horizontal en las vistas revisadas. Sin nuevas baterías de pruebas ni certificación de accesibilidad. Memoria actualizada; publicación solo en dev.
+
+## Ajuste de registro ? 23/12/2026
+
+Bienvenida por cinco tarjetas con avance lateral y regreso, siete v?nculos familiares/amistad, nombre y apellido, papitos condicionales y omisi?n independiente, correo y contrase?a con bot?n para verla sin repetirla. Perfil familiar cifrado y privado, incluido en exportaci?n propia; validaci?n de servidor y descarte de respuestas omitidas. Cuentas existentes y recuperaci?n de contrase?a conservadas. Aviso de privacidad actualizado.
+
+40 pruebas/439 aserciones aprobadas (un caso nuevo y ajustes a los existentes), Pint y build correctos. Docker dev levantado, /register HTTP 200. No hubo revisi?n visual automatizada: navegador integrado no disponible. Memoria actualizada; cambios destinados a dev.

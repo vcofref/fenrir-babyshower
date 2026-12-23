@@ -43,6 +43,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'name',
         'email',
         'password',
+        'registration_profile',
     ];
 
     /**
@@ -56,6 +57,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'two_factor_secret',
         'two_factor_recovery_codes',
         'session_version',
+        'registration_profile',
     ];
 
     /**
@@ -70,6 +72,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'session_version' => 'integer',
+            'registration_profile' => 'encrypted:array',
         ];
     }
 }

@@ -19,7 +19,7 @@ class ProfileController extends Controller
     public function export(Request $request)
     {
         $members = Membership::where('user_id', (string) $request->user()->id)->get();
-        $payload = ['account' => $request->user()->only(['name', 'email', 'email_verified_at', 'created_at']),
+        $payload = ['account' => $request->user()->only(['name', 'email', 'email_verified_at', 'created_at', 'registration_profile']),
             'memberships' => $members->map(fn ($m) => $m->only(['event_id', 'role', 'rsvp_status', 'guest_count', 'revoked_at'])),
             'reservations' => Reservation::whereIn('membership_id', $members->map(fn ($m) => (string) $m->id)->all())->get()->map(fn ($r) => $r->only(['event_id', 'gift_id', 'quantity', 'status']))];
 

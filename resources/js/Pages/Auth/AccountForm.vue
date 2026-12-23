@@ -3,20 +3,21 @@ import { computed } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import AccountLayout from '../../Layouts/AccountLayout.vue';
 import FormField from '../../Components/FormField.vue';
+import RegistrationJourney from '../../Components/RegistrationJourney.vue';
 const props = defineProps({ mode: String, token: String, email: String });
 const modes = {
-    login: ['Inicia sesión', '/login', 'Ingresar'], register: ['Crea tu cuenta', '/register', 'Crear cuenta'],
+    login: ['Inicia sesión', '/login', 'Ingresar'],
     forgot: ['Recupera tu acceso', '/forgot-password', 'Enviar instrucciones'], reset: ['Elige una nueva contraseña', '/reset-password', 'Cambiar contraseña'],
 };
 const current = computed(() => modes[props.mode]);
-const form = useForm({ name: '', email: props.email || '', password: '', password_confirmation: '', token: props.token || '' });
+const form = useForm({ email: props.email || '', password: '', password_confirmation: '', token: props.token || '' });
 const submit = () => form.post(current.value[1], { onFinish: () => form.reset('password', 'password_confirmation') });
 </script>
 <template>
-    <AccountLayout :title="current[0]">
+    <RegistrationJourney v-if="mode === 'register'" />
+    <AccountLayout v-else :title="current[0]">
         <p class="mb-7 text-sm leading-7 text-[#69786e]">{{ mode === 'register' ? 'Empieza a preparar una bienvenida llena de cariño. Tu celebración tendrá su propio espacio privado.' : mode === 'login' ? 'Tu próxima celebración te espera. Entra para seguir preparando cada detalle.' : 'Te ayudamos a volver a tu espacio de celebraciones.' }}</p>
         <form @submit.prevent="submit">
-            <FormField v-if="mode === 'register'" id="name" v-model="form.name" label="Nombre" autocomplete="name" :error="form.errors.name" />
             <FormField id="email" v-model="form.email" type="email" label="Correo electrónico" autocomplete="email" :error="form.errors.email" />
             <template v-if="mode !== 'forgot'">
                 <FormField id="password" v-model="form.password" type="password" label="Contraseña" :autocomplete="mode === 'login' ? 'current-password' : 'new-password'" :error="form.errors.password" />

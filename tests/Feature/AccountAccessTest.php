@@ -15,8 +15,8 @@ class AccountAccessTest extends AccessTestCase
 {
     public function test_registration_normalizes_email_and_ignores_privileged_fields(): void
     {
-        $data = ['name' => 'Persona de prueba', 'email' => ' Persona@Example.test ', 'password' => 'ValidPassword123',
-            'password_confirmation' => 'ValidPassword123', 'global_role' => 'admin', 'status' => 'blocked', 'email_verified_at' => now()];
+        $data = ['first_name' => 'Persona', 'last_name' => 'de prueba', 'relationship' => 'mother', 'skip_father' => true, 'email' => ' Persona@Example.test ', 'password' => 'ValidPassword123',
+            'global_role' => 'admin', 'status' => 'blocked', 'email_verified_at' => now()];
         $response = $this->post('/register', $data)->assertRedirect('/login');
         $user = User::firstOrFail();
         $this->assertSame('persona@example.test', $user->normalized_email);
@@ -31,11 +31,30 @@ class AccountAccessTest extends AccessTestCase
         $this->assertGuest();
     }
 
-    public function test_password_policy_and_confirmation_are_required(): void
+    public function test_registration_keeps_password_policy_without_confirmation(): void
     {
-        $this->post('/register', ['name' => 'Prueba', 'email' => 'weak@example.test',
-            'password' => 'weak', 'password_confirmation' => 'other'])->assertSessionHasErrors('password');
+        $this->post('/register', ['first_name' => 'Persona', 'last_name' => 'Prueba', 'relationship' => 'friend', 'skip_mother' => true, 'skip_father' => true, 'email' => 'weak@example.test',
+            'password' => 'weak'])->assertSessionHasErrors('password');
         $this->assertSame(0, User::count());
+    }
+
+    public function test_registration_stores_private_family_answers_and_respects_omissions(): void
+    {
+        $base = ['first_name' => ' Ana ', 'last_name' => ' Prueba ', 'email' => 'family@example.test', 'password' => 'ValidPassword123'];
+        $this->post('/register', [...$base, 'relationship' => 'unknown'])->assertSessionHasErrors('relationship');
+        $this->post('/register', [...$base, 'relationship' => 'father'])->assertSessionHasErrors('mother_name');
+        $this->post('/register', [...$base, 'relationship' => 'father', 'mother_name' => 'Nombre privado', 'father_name' => 'Ignorar'])->assertRedirect('/login');
+        $user = User::where('email', 'family@example.test')->firstOrFail();
+        $this->assertSame('Ana Prueba', $user->name);
+        $this->assertSame('Nombre privado', $user->registration_profile['mother_name']);
+        $this->assertNull($user->registration_profile['father_name']);
+        $this->assertStringNotContainsString('Nombre privado', $user->getRawOriginal('registration_profile'));
+        $this->assertArrayNotHasKey('registration_profile', $user->toArray());
+        $this->post('/register', [...$base, 'email' => 'relative@example.test', 'relationship' => 'relative',
+            'skip_mother' => true, 'skip_father' => true, 'mother_name' => 'No guardar', 'father_name' => 'No guardar'])->assertRedirect('/login');
+        $profile = User::where('email', 'relative@example.test')->firstOrFail()->registration_profile;
+        $this->assertNull($profile['mother_name']);
+        $this->assertNull($profile['father_name']);
     }
 
     public function test_login_requires_verification_and_valid_signed_link_verifies_account(): void

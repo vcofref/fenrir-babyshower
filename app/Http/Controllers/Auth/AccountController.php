@@ -26,7 +26,16 @@ class AccountController extends Controller
         (new Timebox)->call(function () use ($data) {
             if (! User::where('normalized_email', $data['email'])->exists()) {
                 try {
-                    $user = User::create(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password']]);
+                    $user = User::create([
+                        'name' => $data['first_name'].' '.$data['last_name'],
+                        'email' => $data['email'], 'password' => $data['password'],
+                        'registration_profile' => [
+                            'first_name' => $data['first_name'], 'last_name' => $data['last_name'],
+                            'relationship' => $data['relationship'],
+                            'mother_name' => $data['mother_name'] ?? null,
+                            'father_name' => $data['father_name'] ?? null,
+                        ],
+                    ]);
                     $user->sendEmailVerificationNotification();
                 } catch (BulkWriteException $exception) {
                     if ($exception->getCode() !== 11000) {
