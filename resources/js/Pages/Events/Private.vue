@@ -7,6 +7,7 @@ const props=defineProps({ event: Object, support: Boolean, gifts:{type:Array,def
 const category=ref('');const available=ref(false);const mine=ref(false);
 const visible=computed(()=>props.gifts.filter(g=>(!category.value||g.category===category.value)&&(!available.value||g.requested_qty>g.reserved_qty)&&(!mine.value||g.mine>0)));
 const action = useForm({});
+const cancelEvent=()=>{if(window.confirm('Cancelar revoca el acceso y programa la eliminación permanente del evento y sus datos. ¿Confirmas la cancelación?'))action.post(`/events/${props.event.id}/cancel`);};
 const cover=useForm({image:null});
 const rsvp = useForm({status:props.rsvp?.status||'pending', companions:props.rsvp?.companions||0});
 </script>
@@ -24,7 +25,7 @@ const rsvp = useForm({status:props.rsvp?.status||'pending', companions:props.rsv
             <Link v-if="event.status==='published'" :href="`/events/${event.id}/guests`" class="underline">Invitados y asistencia</Link>
             <Link :href="`/events/${event.id}/edit`" class="underline">Editar</Link>
             <button v-if="event.status === 'draft'" @click="action.post(`/events/${event.id}/publish`)" :disabled="action.processing" class="underline">Publicar</button>
-            <button @click="action.post(`/events/${event.id}/cancel`)" :disabled="action.processing" class="underline">Cancelar evento</button>
+            <button @click="cancelEvent" :disabled="action.processing" class="underline">Cancelar evento</button>
             <label class="block w-full">Enlace privado<input readonly :value="event.url" class="border rounded p-3 w-full" /></label>
         </div>
         <form v-if="!event.owner && !support" @submit.prevent="rsvp.post(`/events/${event.id}/rsvp`)" class="border-t pt-5">

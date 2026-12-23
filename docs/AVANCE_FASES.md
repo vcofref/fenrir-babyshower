@@ -30,7 +30,7 @@ Transición a grace_period, cierre con snapshot mínimo cifrado de destinatarios
 
 ## F7 — Integración
 
-Validación consolidada: 39 pruebas aprobadas y 420 aserciones; son las 33 pruebas anteriores más seis casos básicos nuevos. Pint en 76 archivos, build Vite, HTTP, MongoDB/Redis y smoke de worker/correo aprobados. Scheduler y worker reiniciados para cargar ProcessEvents. El ciclo respeta timeout de 50 segundos por job, inferior al plazo de recuperación de Redis. No se ejecutaron cobros ni envíos reales. La edición del organizador también aplica la Policy de vencimiento, aun si la purga está pendiente.
+Validación consolidada: 39 pruebas aprobadas y 422 aserciones; son las 33 pruebas anteriores más seis casos básicos nuevos. Pint en 76 archivos, build Vite, HTTP, MongoDB/Redis y smoke de worker/correo aprobados. Scheduler y worker reiniciados para cargar ProcessEvents. El ciclo respeta timeout de 50 segundos por job, inferior al plazo de recuperación de Redis. No se ejecutaron cobros ni envíos reales. La edición del organizador también aplica la Policy de vencimiento, aun si la purga está pendiente.
 
 Se integraron los pendientes funcionales anteriores. Scheduler encola ProcessEvents; worker ejecuta con exclusión mutua. Administración requiere MFA, registra motivos y permite moderación y reintentos inciertos explícitos. Los fallos de conexión anteriores al envío tienen backoff; los ambiguos requieren revisión. Se conservan todos los archivos reemplazados en el inventario privado del evento para purgarlos al cerrar.
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Event;
+use App\Models\Invitation;
 use App\Models\Membership;
 use App\Services\EventNotificationService;
 use App\Services\PrivateImageService;
@@ -60,6 +61,7 @@ class EventManagementController extends Controller
             abort_unless(in_array($event->status, ['draft', 'published'], true) && $event->starts_at->isFuture(), 409);
             abort_if($data['capacity'] && $data['capacity'] < ($event->expected_people ?? 0), 422);
             $event->forceFill($data + ['access_version' => ($event->access_version ?? 0) + 1])->save();
+            Invitation::where('event_id', (string) $event->id)->where('status', 'pending')->update(['expires_at' => $event->delete_at]);
             app(EventNotificationService::class)->enqueue($event, 'change', 'El organizador actualizó la información de la celebración. Revisa los datos antes de asistir.');
         }, 5);
 
