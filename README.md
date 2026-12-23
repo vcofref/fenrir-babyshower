@@ -40,7 +40,7 @@ Las plantillas `environments/*.env.example` no contienen credenciales. Los archi
 
 Los volúmenes de MongoDB, Redis, vendor, node_modules y storage se separan por entorno; MongoDB y Redis no publican puertos al host. El disco Laravel `local` es privado. No ejecutar `storage:link` para imágenes de eventos.
 
-Los perfiles locales comparten código/`public/build` del checkout. Para versiones diferentes simultáneas, usar clones/worktrees separados y puertos únicos. No compartir `bootstrap/cache/config.php` entre entornos: no usar `config:cache` en este checkout multiambiente.
+Los perfiles locales comparten código/`public/build` del checkout. Para versiones diferentes simultáneas, usar clones/worktrees separados y puertos únicos. `bootstrap/cache` tiene un volumen por entorno y PHP usa etiquetas dev/qa/main separadas.
 
 ## Comandos habituales
 
@@ -58,6 +58,8 @@ docker compose --env-file environments/dev.env exec -T app php artisan migrate -
 docker compose --env-file environments/dev.env down
 ```
 
+Validación completa reproducible: `powershell -ExecutionPolicy Bypass -File scripts/verify.ps1 -Environment dev` (también qa/main). El arranque y la verificación comprueban que la configuración efectiva corresponde al perfil seleccionado, sin imprimir claves.
+
 `down` conserva volúmenes. No añadir `-v` salvo que se busque eliminar explícitamente los datos locales. Después de editar variables, recrear servicios con `up -d --force-recreate`. Después de cambiar clases de jobs, reiniciar worker/scheduler.
 
 Las pruebas se aíslan en `babyshower_testing`; comprueban HTTP/Inertia, conexión Redis y commit/rollback real MongoDB. El smoke procesa un trabajo por el worker real y envía solo a Mailpit en local/qa. Las pruebas del dominio y de concurrencia se agregarán con cada fase. `/up` es salud de Laravel; no reemplaza supervisar sus dependencias. Las migraciones actuales crean users y su índice de email; no hay seeders de eventos implementados.
@@ -66,7 +68,9 @@ Las pruebas se aíslan en `babyshower_testing`; comprueban HTTP/Inertia, conexi�
 
 Repositorio: https://github.com/vcofref/fenrir-babyshower
 
-`feature/* -> dev -> qa -> main`, mediante pull requests. La creación de una rama no despliega servicios ni modifica automáticamente secretos. Las tres ramas parten de la misma base; los entornos se seleccionan mediante `--env-file`. Las protecciones de ramas y el despliegue remoto requieren configuración posterior de GitHub/infraestructura.
+`feature/* -> dev -> qa -> main`, mediante pull requests. La creación de una rama no despliega servicios ni modifica automáticamente secretos. Los entornos se seleccionan mediante `--env-file`. main/qa están protegidas con PR y checks `foundation`/`promotion`, sin force-push ni borrado; las reglas incluyen al administrador. GitHub Environments dev/qa/main están asociados a sus ramas, sin secretos productivos.
+
+El workflow Foundation CI verifica infraestructura Docker, pruebas, build y promociones. La auditoría Composer se publica con advertencia explícita por la excepción existente de Laravel 11 y no aprueba producción. Ver [procedimiento de promoción](docs/ENTORNOS_Y_PROMOCION.md). Para verificar configuración remota: `python scripts/github-governance.py`; `--apply` aplica la política versionada con la autenticación existente del gestor de credenciales Git. Python solo es necesario para esta herramienta administrativa, no para ejecutar la aplicación.
 
 ## Dependencias y límite de producción
 
@@ -81,3 +85,5 @@ La auditoría inicial detectó 44 avisos en dos paquetes (Laravel y su integraci
 - [Contexto y requisitos](docs/CONTEXTO_PROYECTO_BABY_SHOWER.md)
 - [Plan detallado y criterios por fase](docs/PLAN_DE_TRABAJO.md)
 - [Validación de la primera instancia](docs/VALIDACION_INICIAL.md)
+- [Entornos y promoción](docs/ENTORNOS_Y_PROMOCION.md)
+- [Memoria del proyecto](docs/MEMORY.md)
