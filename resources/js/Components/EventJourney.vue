@@ -54,6 +54,10 @@ watch(noWelcome, value => { if (value) form.description = ''; });
 watch(noInstructions, value => { if (value) form.instructions = ''; });
 watch(reminders, value => { form.reminder_hours = value ? 24 : 0; });
 const formattedDate = computed(() => form.local_start ? form.local_start.replace('T', ' · ') : 'Por elegir');
+const reminderInDays = computed(() => {
+    const days = Number(form.reminder_hours) / 24;
+    return `${days.toLocaleString('es-CL', { maximumFractionDigits: 3 })} ${days === 1 ? 'día' : 'días'} antes`;
+});
 const review = computed(() => [
     { label: 'Su nombre', value: form.baby_name || 'Lo guardamos para después', step: 0 },
     { label: 'La dulce espera', value: sexOptions.find(option => option.value === form.baby_sex)?.label || 'Por elegir', step: 1 },
@@ -62,7 +66,7 @@ const review = computed(() => [
     { label: 'Tu gente', value: `${form.estimated_guests || 'Sin estimación'}${limitCapacity.value ? ' personas, con cupo máximo' : ', sin cupo máximo'}${form.allow_companions ? ' · Con acompañantes' : ' · Sin acompañantes'}`, step: 4 },
     { label: 'Tu bienvenida', value: form.description || 'Sin mensajito por ahora', step: 5 },
     { label: 'Al llegar', value: form.instructions || 'Sin indicaciones especiales', step: 6 },
-    { label: 'Recordatorio', value: reminders.value ? `${form.reminder_hours} horas antes` : 'Sin recordatorio', step: 7 },
+    { label: 'Recordatorio', value: reminders.value ? reminderInDays.value : 'Sin recordatorio', step: 7 },
 ]);
 const move = (target) => {
     if (transitioning.value || form.processing || target === step.value) return;
