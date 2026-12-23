@@ -1,6 +1,6 @@
 # Fenrir Baby Shower
 
-Webapp Laravel 11 / PHP 8.3 / Vue 3 / Inertia / MongoDB para organizar eventos privados. Estado en dev: fundación y F1 (cuentas, verificación, sesiones, MFA y autorización por evento) implementadas. CRUD de eventos y gestión organizadora siguen en las siguientes fases del [plan](docs/PLAN_DE_TRABAJO.md).
+Webapp Laravel 11 / PHP 8.3 / Vue 3 / Inertia / MongoDB para organizar eventos privados. En dev están disponibles cuentas/MFA, gestión de eventos, invitaciones/RSVP, regalos con imágenes privadas, reservas, cierre con purga/outbox y administración. Validación básica y límites documentados en [avance por fases](docs/AVANCE_FASES.md). Pagos/publicidad deshabilitados hasta definir proveedor y operación comercial; no es una entrega productiva certificada.
 
 ## Arranque con Docker (Windows / PowerShell)
 
@@ -68,7 +68,9 @@ Las pruebas se aíslan en `babyshower_testing`; comprueban cuentas, verificació
 
 Registro en `/register`, login en `/login`, verificación por correo y recuperación en `/forgot-password`. El correo local se captura en Mailpit; no se envía a destinatarios reales. La página `/account/security` permite configurar MFA y revocar todas las sesiones. No hay credenciales predeterminadas de administrador; el aprovisionamiento se hace por consola sobre una cuenta ya verificada, según [la guía F1](docs/F1_ACCESO_Y_VALIDACION.md).
 
-Las invitaciones tienen un servicio de emisión/verificación/revocación y un portal protegido. Su interfaz de creación por el organizador llegará en F3, junto con RSVP; el CRUD del evento llega en F2. No se deben crear eventos reales de prueba manualmente ni habilitar correo real para validar estos flujos.
+Desde Mi cuenta se crean eventos; al publicarlos se habilita la gestión de invitados. El organizador administra fichas y cantidades sin conocer reservantes. Invitados verificados confirman asistencia y reservan unidades de manera independiente. La recepción se registra agregada y no libera disponibilidad. Tras la celebración solo se permite consulta/recepción hasta vencer el plazo; cancelación revoca acceso y programa purga inmediata. No usar eventos reales ni correo real en pruebas.
+
+Scheduler encola `ProcessEvents` cada minuto y el worker procesa recordatorios, purga y outbox. `php artisan events:lifecycle` permite ejecución manual en el entorno seleccionado. Reiniciar worker/scheduler al actualizar código. Administración muestra último mantenimiento y entregas inciertas; sus reintentos requieren motivo y aceptación de posible duplicación. Ver [operación/privacidad](docs/OPERACION_Y_PRIVACIDAD.md).
 
 ## Git y entornos
 
@@ -94,3 +96,5 @@ La auditoría F1 registra 46 avisos en tres paquetes (Laravel, MongoDB Laravel y
 - [Entornos y promoción](docs/ENTORNOS_Y_PROMOCION.md)
 - [Memoria del proyecto](docs/MEMORY.md)
 - [F1: acceso y validación](docs/F1_ACCESO_Y_VALIDACION.md)
+- [Avance F2–F8](docs/AVANCE_FASES.md)
+- [Operación y privacidad](docs/OPERACION_Y_PRIVACIDAD.md)

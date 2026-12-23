@@ -10,6 +10,6 @@ class Membership extends Model
 
     protected function casts(): array
     {
-        return ['verified_at' => 'datetime', 'revoked_at' => 'datetime'];
+        return ['verified_at' => 'datetime', 'revoked_at' => 'datetime', 'guest_count' => 'integer', 'participated_at' => 'datetime'];
     }
 }

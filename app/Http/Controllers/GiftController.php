@@ -39,6 +39,10 @@ class GiftController extends Controller
                 if ($gift) {
                     $gift->refresh();
                 }
+                if ($key) {
+                    $fresh = Event::findOrFail($event->id);
+                    $fresh->forceFill(['asset_keys' => array_merge($fresh->asset_keys ?? [], [$key])])->save();
+                }
                 abort_if(($gift->reserved_qty ?? 0) > $data['requested_qty'], 422);
                 abort_if($gift && ! $data['active'] && $gift->reserved_qty > 0, 422);
                 ($gift ?? new Gift)->forceFill($data + ['event_id' => (string) $event->id] + ($key ? ['image_key' => $key] : []))->save();
@@ -49,7 +53,9 @@ class GiftController extends Controller
             } throw $e;
         }
 
-        return back()->with('status', 'Ficha guardada. Las cantidades comprometidas se mantienen.');
+        $duplicate = Gift::where('event_id', (string) $event->id)->where('title', $data['title'])->where('variant', $data['variant'] ?? null)->count() > 1;
+
+        return back()->with('status', $duplicate ? 'Ficha guardada. Hay fichas con el mismo nombre y variante: revisa si debes consolidar sus cantidades.' : 'Ficha guardada. Las cantidades comprometidas se mantienen.');
     }
 
     public function image(Event $event, Gift $gift)

@@ -116,6 +116,12 @@ PHPUnit fija también variables `server` porque las variables Docker prevalecía
 
 ## Próximo trabajo
 
+Resultado consolidado F2–F7: 39 pruebas/419 aserciones, Pint 76 archivos, build y smoke aprobados. Scheduler/worker de dev reiniciados y job ProcessEvents programado cada minuto. Commits por incremento en dev; qa/main conservan F0. F8 bloqueada por la consulta de proveedor/monto/modalidad, sin respuesta todavía; nunca simular una operación confirmada para marcarla completa.
+
+Estado más reciente: incrementos F2–F6 publicados en dev; integración F7 añade portadas/avisos/recordatorios, administración auditada, reinvitación y datos propios. Recorrido integrado básico aprobado (23 aserciones), más pruebas básicas por función. AVANCE_FASES.md consolida los pendientes históricos resueltos y las limitaciones reales. Actualizar README/plan al retomar; no asumir que los párrafos históricos F1 describen el estado completo actual.
+
+F8 requiere respuesta del usuario a la consulta sobre proveedor y monto/modalidad y credenciales sandbox. Pagos/publicidad siguen deshabilitados. No declarar desarrollo 100% completo ni producción habilitada mientras permanezca ese bloqueo y la auditoría del stack. Operación/privacidad y restauración están documentadas en OPERACION_Y_PRIVACIDAD.md; restauración externa y piloto real no se han ensayado.
+
 Incremento F6: comando events:lifecycle y scheduler, cierre/purga/outbox y agradecimiento posterior. Prueba básica aprobada. Revisar pendientes de notificaciones y administración en AVANCE_FASES.md antes de declarar cumplimiento integral. La autorización actual permite desarrollo continuo, no despliegue productivo con las dependencias vulnerables vigentes.
 
 Incremento F5 implementó reservas transaccionales, liberación, recepción agregada y catálogo del invitado con filtros/Mis regalos. Prueba básica aprobada. Continuar con ciclo de cierre durable y pendientes F2–F4, sin presentar los criterios de concurrencia/carga no ensayados como comprobados.

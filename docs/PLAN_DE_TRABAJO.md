@@ -2,6 +2,8 @@
 
 Fecha: 22/12/2026. Fuente funcional: `CONTEXTO_PROYECTO_BABY_SHOWER.md` v1.0.
 
+**Actualización de ejecución:** F2–F6 cuentan con incrementos funcionales publicados y la integración F7 cubre el recorrido básico. El usuario redujo el alcance de validación a pruebas básicas; las comprobaciones extensas enumeradas más abajo siguen como criterios de lanzamiento no certificados. Estado detallado y limitaciones: [AVANCE_FASES.md](AVANCE_FASES.md). F8 está bloqueada por proveedor/monto/modalidad y credenciales sandbox; no está completada.
+
 ## 1. Diagnóstico del proyecto recibido
 
 **Estado: completado.** Inventario del proyecto recibido documentado y contrastado con la base implementada. El diagnóstico siguiente describe el estado de recepción, no funcionalidades actuales.

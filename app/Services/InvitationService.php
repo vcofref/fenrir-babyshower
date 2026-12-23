@@ -22,9 +22,15 @@ class InvitationService
         abort_unless($organizer->status === 'active' && $organizer->hasVerifiedEmail()
             && (string) $event->owner_id === (string) $organizer->id && $event->isAccessible(), 403);
         $token = Str::random(64);
-        Invitation::create(['event_id' => (string) $event->id, 'normalized_contact' => strtolower(trim($email)),
-            'token_hash' => hash('sha256', $token), 'status' => 'pending', 'expires_at' => $event->delete_at,
-            'attempts' => 0, 'version' => 0]);
+        DB::connection('mongodb')->transaction(function () use ($event, $email, $token) {
+            abort_unless(Event::whereKey($event->id)->where('status', 'published')->where('starts_at', '>', now())->increment('access_version'), 409);
+            if (Invitation::where('event_id', (string) $event->id)->where('normalized_contact', strtolower(trim($email)))->exists()) {
+                throw ValidationException::withMessages(['email' => 'Este contacto ya tiene una invitación.']);
+            }
+            Invitation::create(['event_id' => (string) $event->id, 'normalized_contact' => strtolower(trim($email)),
+                'token_hash' => hash('sha256', $token), 'status' => 'pending', 'expires_at' => $event->delete_at,
+                'attempts' => 0, 'version' => 0]);
+        }, 5);
 
         return $token;
     }
@@ -73,12 +79,15 @@ class InvitationService
             }
             $membership = Membership::firstOrNew(['event_id' => $invitation->event_id, 'user_id' => (string) $user->id]);
             // A revoked membership requires an explicit organizer decision in F3; an old invite never reactivates it.
-            if ($membership->exists && $membership->revoked_at) {
+            if ($membership->exists && $membership->revoked_at && ! $invitation->allow_reactivation) {
                 return null;
+            }
+            if ($membership->revoked_at) {
+                $membership->forceFill(['rsvp_status' => 'pending', 'guest_count' => 0]);
             }
             $membership->forceFill(['role' => 'guest', 'verified_at' => now(), 'revoked_at' => null,
                 'rsvp_status' => $membership->rsvp_status ?? 'pending', 'guest_count' => 0])->save();
-            $invitation->forceFill(['status' => 'accepted', 'code_hash' => null, 'code_expires_at' => null])->save();
+            $invitation->forceFill(['status' => 'accepted', 'code_hash' => null, 'code_expires_at' => null, 'allow_reactivation' => false])->save();
 
             return $membership;
         }, 5));
@@ -102,6 +111,11 @@ class InvitationService
             $invitation->refresh()->forceFill(['status' => 'revoked', 'code_hash' => null, 'code_expires_at' => null])->save();
             $user = User::where('normalized_email', $invitation->normalized_contact)->first();
             if ($user) {
+                $member = Membership::where('event_id', $invitation->event_id)->where('user_id', (string) $user->id)->whereNull('revoked_at')->first();
+                if ($member && $member->rsvp_status === 'confirmed') {
+                    $event = Event::findOrFail($invitation->event_id);
+                    $event->forceFill(['expected_people' => max(0, ($event->expected_people ?? 0) - 1 - ($member->guest_count ?? 0))])->save();
+                }
                 Membership::where('event_id', $invitation->event_id)->where('user_id', (string) $user->id)->update(['revoked_at' => now()]);
             }
         }, 5));

@@ -17,6 +17,7 @@ class ReservationController extends Controller
     {
         abort_unless(Gate::allows('view', $event) && (string) $event->owner_id !== (string) $r->user()->id && $gift->event_id === (string) $event->id, 404);
         $data = $r->validate(['quantity' => 'required|integer|min:0|max:10000', 'previous' => 'required|integer|min:0|max:10000']);
+        $data = array_map('intval', $data);
         DB::connection('mongodb')->transaction(function () use ($r, $event, $gift, $data) {
             abort_unless(Event::whereKey($event->id)->where('status', 'published')->where('starts_at', '>', now())->increment('access_version'), 409);
             $member = Membership::where('event_id', (string) $event->id)->where('user_id', (string) $r->user()->id)->whereNotNull('verified_at')->whereNull('revoked_at')->firstOrFail();
@@ -28,7 +29,9 @@ class ReservationController extends Controller
             if ($old === $target) {
                 return;
             }
-            abort_unless($old === $data['previous'], 409);
+            if ($old !== $data['previous']) {
+                throw ValidationException::withMessages(['quantity' => 'Tu reserva cambió. Revisa el saldo actualizado e intenta nuevamente.']);
+            }
             $total = $gift->reserved_qty + $target - $old;
             if ($total > $gift->requested_qty || $total < ($gift->received_qty ?? 0)) {
                 throw ValidationException::withMessages(['quantity' => 'La cantidad ya no está disponible o requiere conciliación de recepción.']);
@@ -51,6 +54,6 @@ class ReservationController extends Controller
             $gift->forceFill($data)->save();
         }, 5);
 
-        return back()->with('status','Recepción agregada actualizada.');
+        return back()->with('status', 'Recepción agregada actualizada.');
     }
 }

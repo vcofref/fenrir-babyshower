@@ -1,7 +1,7 @@
 <script setup>
 import {useForm} from '@inertiajs/vue3';
 const props=defineProps({gift:Object,event:Object});
-const form=useForm({quantity:props.gift.mine,previous:props.gift.mine});
+const form=useForm({quantity:props.gift.mine || (props.gift.requested_qty>props.gift.reserved_qty ? 1:0),previous:props.gift.mine});
 const receipt=useForm({received_qty:props.gift.received_qty});
 const save=()=>{form.previous=props.gift.mine;form.post(`/events/${props.event.id}/gifts/${props.gift.id}/reserve`,{preserveScroll:true,onSuccess:()=>{form.previous=props.gift.mine;form.quantity=props.gift.mine}})};
 </script>
@@ -14,8 +14,8 @@ const save=()=>{form.previous=props.gift.mine;form.post(`/events/${props.event.i
     <a v-if="gift.reference_url" :href="gift.reference_url" target="_blank" rel="noopener noreferrer" class="underline inline-block min-h-11">Ver referencia externa</a>
     <form v-if="!event.owner && event.status==='published' && new Date(event.starts_at)>new Date()" @submit.prevent="save" class="mt-3">
         <p v-if="gift.mine" class="font-semibold">Mis regalos: {{gift.mine}} {{gift.unit}}</p>
-        <label>Cantidad (0 para liberar)<input type="number" min="0" :max="gift.requested_qty-gift.reserved_qty+gift.mine" v-model="form.quantity" class="border rounded p-3 w-full" /></label>
-        <p role="alert" class="text-red-800">{{form.errors.quantity}}</p><button :disabled="form.processing" class="bg-[#25665C] text-white p-3 rounded mt-3">Actualizar mi reserva</button>
+        <label>Cantidad (0 para liberar)<span class="flex gap-2"><button type="button" aria-label="Reducir cantidad" class="border rounded min-w-11 min-h-11" @click="form.quantity=Math.max(0,Number(form.quantity)-1)">−</button><input type="number" min="0" :max="gift.requested_qty-gift.reserved_qty+gift.mine" v-model="form.quantity" class="border rounded p-3 w-full min-w-0" /><button type="button" aria-label="Aumentar cantidad" class="border rounded min-w-11 min-h-11" @click="form.quantity=Math.min(gift.requested_qty-gift.reserved_qty+gift.mine,Number(form.quantity)+1)">+</button></span></label>
+        <p role="alert" class="text-red-800">{{form.errors.quantity}}</p><button :disabled="form.processing || (!gift.mine && gift.requested_qty===gift.reserved_qty)" class="bg-[#25665C] text-white p-3 rounded mt-3 disabled:opacity-50">{{gift.mine?'Actualizar reserva':'Reservar regalo'}}</button>
     </form>
     <form v-if="event.owner && event.status!=='draft'" @submit.prevent="receipt.post(`/events/${event.id}/gifts/${gift.id}/received`,{preserveScroll:true})" class="mt-3">
         <label>Recibidos (total)<input type="number" min="0" :max="gift.reserved_qty" v-model="receipt.received_qty" class="border p-3 w-full" /></label><button :disabled="receipt.processing" class="underline min-h-11">Registrar recepción</button>

@@ -7,12 +7,15 @@ const props=defineProps({ event: Object, support: Boolean, gifts:{type:Array,def
 const category=ref('');const available=ref(false);const mine=ref(false);
 const visible=computed(()=>props.gifts.filter(g=>(!category.value||g.category===category.value)&&(!available.value||g.requested_qty>g.reserved_qty)&&(!mine.value||g.mine>0)));
 const action = useForm({});
+const cover=useForm({image:null});
 const rsvp = useForm({status:props.rsvp?.status||'pending', companions:props.rsvp?.companions||0});
 </script>
 <template>
-    <AccountLayout :title="event.title">
+    <AccountLayout :title="event.title" wide>
         <p v-if="support" role="status" class="mb-4 rounded-lg bg-[#F6D6CB] p-4">Acceso excepcional de soporte registrado.</p>
         <p class="mb-4">{{ event.description }}</p>
+        <img v-if="event.cover" :src="event.cover" alt="Portada del evento" class="w-full rounded-xl mb-5" />
+        <form v-if="event.owner" @submit.prevent="cover.post(`/events/${event.id}/cover`,{forceFormData:true})" class="mb-5"><label>Portada privada<input type="file" accept="image/jpeg,image/png,image/webp" required @change="cover.image=$event.target.files[0]" /></label><button :disabled="cover.processing" class="underline min-h-11">Guardar portada</button><p>{{cover.errors.image}}</p></form>
         <p v-if="event.starts_at">{{ new Date(event.starts_at).toLocaleString('es-CL', {timeZone: event.timezone || 'America/Santiago'}) }}</p>
         <p class="my-3">{{ event.location }}</p><p class="whitespace-pre-line mb-5">{{ event.instructions }}</p>
         <p v-if="event.delete_at" class="text-sm mb-5">Eliminación: {{ new Date(event.delete_at).toLocaleString('es-CL', {timeZone: event.timezone || 'America/Santiago'}) }}</p>
@@ -32,7 +35,7 @@ const rsvp = useForm({status:props.rsvp?.status||'pending', companions:props.rsv
         <section v-if="!support" class="mt-8"><h2 class="text-xl mb-4">Regalos que necesitamos</h2>
             <label>Categoría<select v-model="category" class="border p-3 w-full"><option value="">Todas</option><option v-for="c in [...new Set(gifts.map(g=>g.category))]" :key="c">{{c}}</option></select></label>
             <label class="flex gap-3 min-h-11 items-center"><input type="checkbox" v-model="available" /> Solo disponibles</label><label v-if="!event.owner" class="flex gap-3 min-h-11 items-center"><input type="checkbox" v-model="mine" /> Mis regalos</label>
-            <div class="grid gap-4 sm:grid-cols-2"><GiftCard v-for="gift in visible" :key="gift.id" :gift="gift" :event="event" /></div><p v-if="!visible.length">No hay regalos para este filtro.</p>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"><GiftCard v-for="gift in visible" :key="gift.id" :gift="gift" :event="event" /></div><p v-if="!visible.length">No hay regalos para este filtro.</p>
         </section>
     </AccountLayout>
 </template>

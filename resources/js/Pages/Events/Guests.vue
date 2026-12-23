@@ -1,8 +1,11 @@
 <script setup>
 import { useForm, Link } from '@inertiajs/vue3';
 import AccountLayout from '../../Layouts/AccountLayout.vue';
+import {ref} from 'vue';
 defineProps({event:Object, invitations:Array, responses:Array});
 const invite = useForm({email:''}); const action=useForm({});
+const contact=useForm({email:''});
+const contactTarget=ref(null);
 </script>
 <template>
     <AccountLayout :title="`Invitados · ${event.title}`">
@@ -14,6 +17,9 @@ const invite = useForm({email:''}); const action=useForm({});
         <ul class="space-y-4"><li v-for="i in invitations" :key="i.id" class="border rounded p-3 break-words">{{i.contact}} · {{i.status}}
             <div class="flex gap-4 mt-3"><button v-if="i.status==='pending'" @click="action.post(`/events/${event.id}/invitations/${i.id}/resend`)" :disabled="action.processing" class="underline min-h-11">Reenviar</button>
             <button v-if="i.status!=='revoked'" @click="action.post(`/events/${event.id}/invitations/${i.id}/revoke`)" :disabled="action.processing" class="underline min-h-11">Revocar</button></div>
+            <button v-if="i.status==='revoked'" @click="action.post(`/events/${event.id}/invitations/${i.id}/reinstate`)" :disabled="action.processing" class="underline min-h-11">Reinvitar con nueva verificación</button>
+            <button v-else @click="contactTarget=i.id;contact.reset()" class="underline min-h-11">Cambiar contacto</button>
+            <form v-if="contactTarget===i.id" @submit.prevent="contact.post(`/events/${event.id}/invitations/${i.id}/contact`,{onSuccess:()=>contactTarget=null})" class="mt-3"><label>Reemplazar contacto<input type="email" required v-model="contact.email" class="border p-3 w-full" /></label><button :disabled="contact.processing" class="underline min-h-11">Invitar nuevo contacto y revocar anterior</button></form>
         </li></ul><Link :href="`/events/${event.id}`" class="inline-block underline mt-5">Volver al evento</Link>
     </AccountLayout>
 </template>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Jobs\ProcessEvents;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\EventLifecycleService;
@@ -29,4 +30,4 @@ Artisan::command('events:lifecycle', function () {
     app(EventLifecycleService::class)->run();
     $this->info('Lifecycle processed.');
 });
-Schedule::command('events:lifecycle')->everyMinute()->withoutOverlapping(5)->onOneServer();
+Schedule::job(new ProcessEvents)->everyMinute()->withoutOverlapping(5)->onOneServer();

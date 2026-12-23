@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AuditLog;
 use App\Models\Event;
 use App\Models\EventClosure;
 use App\Models\Gift;
@@ -15,11 +16,13 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
 
 class EventLifecycleService
 {
     public function run(): void
     {
+        app(EventNotificationService::class)->reminders();
         Event::where('status', 'published')->where('starts_at', '<=', now())->where('delete_at', '>', now())->update(['status' => 'grace_period']);
         foreach (Event::where('delete_at', '<=', now())->whereNotIn('status', ['deleted'])->cursor() as $event) {
             Cache::lock('close-event:'.$event->id, 240)->get(function () use ($event) {
@@ -38,6 +41,18 @@ class EventLifecycleService
                 if ($message->status !== 'ready') {
                     return;
                 }
+                if ($message->retry_at && $message->retry_at->toDateTime() > now()) {
+                    return;
+                }
+                if ($message->event_id) {
+                    $event = Event::find($message->event_id);
+                    $member = Membership::find($message->membership_id);
+                    if (! $event?->isAccessible() || ! $event->starts_at->isFuture() || ! $member || $member->revoked_at) {
+                        $message->delete();
+
+                        return;
+                    }
+                }
                 if ($message->purge_at->toDateTime() <= now()) {
                     $message->delete();
 
@@ -46,10 +61,14 @@ class EventLifecycleService
                 $payload = json_decode(Crypt::decryptString($message->payload), true);
                 $message->forceFill(['status' => 'sending'])->save();
                 try {
-                    Mail::raw($payload['text'], fn ($mail) => $mail->to($payload['email'])->subject($payload['subject']));
+                    Mail::send(['html' => new HtmlString('<!doctype html><html lang="es"><body style="background:#FFF9F4;color:#213A37;font:16px Arial;padding:24px"><main style="max-width:600px;margin:auto;background:white;padding:24px"><h1>Fenrir Baby Shower</h1><p>'.nl2br(e($payload['text'])).'</p></main></body></html>'),
+                        'text' => new HtmlString($payload['text'])], [], fn ($mail) => $mail->to($payload['email'])->subject($payload['subject']));
                     $message->forceFill(['status' => 'sent', 'payload' => null])->save();
-                } catch (\Throwable) {
-                    $message->forceFill(['status' => 'uncertain'])->save();
+                } catch (\Throwable $exception) {
+                    $knownConnectionFailure = str_contains($exception->getMessage(), 'Connection could not be established');
+                    $attempts = ($message->attempts ?? 0) + 1;
+                    $message->forceFill(['status' => $knownConnectionFailure ? 'ready' : 'uncertain', 'attempts' => $attempts,
+                        'retry_at' => now()->addMinutes(min(60, 2 ** min($attempts, 6)))])->save();
                 }
             });
         }
@@ -91,7 +110,7 @@ class EventLifecycleService
                 }
 
                 return EventClosure::create(['event_ref' => $ref, 'event_id' => (string) $event->id, 'phase' => 'purging',
-                    'images' => array_values(array_filter(Gift::where('event_id', (string) $event->id)->pluck('image_key')->all())),
+                    'images' => array_values(array_unique(array_filter(array_merge($event->asset_keys ?? [], [$event->cover_key], Gift::where('event_id', (string) $event->id)->pluck('image_key')->all())))),
                     'purge_at' => now()->addDays(7)]);
             }, 5);
         }
@@ -107,6 +126,8 @@ class EventLifecycleService
             $model::where('event_id', (string) $event->id)->delete();
         }
         $event->delete();
+        AuditLog::where('event_id', (string) $event->id)->update(['event_id' => null, 'event_ref' => $ref, 'reason' => 'Motivo privado suprimido tras eliminación del evento.']);
+        Outbox::where('event_id', (string) $event->id)->delete();
         $this->finish($closure);
     }
 

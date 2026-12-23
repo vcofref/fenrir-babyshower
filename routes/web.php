@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\AccountController;
 use App\Http\Controllers\Auth\MfaController;
 use App\Http\Controllers\EventAccessController;
@@ -7,6 +8,7 @@ use App\Http\Controllers\EventManagementController;
 use App\Http\Controllers\GiftController;
 use App\Http\Controllers\InvitationAccessController;
 use App\Http\Controllers\ParticipationController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReservationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -15,6 +17,8 @@ use Inertia\Inertia;
 Route::get('/', function () {
     return Inertia::render('Welcome');
 });
+Route::get('/privacy', fn () => Inertia::render('PublicInfo', ['mode' => 'privacy']));
+Route::get('/contribute', fn () => Inertia::render('PublicInfo', ['mode' => 'contribute']));
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', fn () => Inertia::render('Auth/AccountForm', ['mode' => 'login']))->name('login');
@@ -44,7 +48,11 @@ Route::middleware('auth')->group(function () {
         Route::put('/events/{event}', [EventManagementController::class, 'update']);
         Route::post('/events/{event}/publish', [EventManagementController::class, 'publish']);
         Route::post('/events/{event}/cancel', [EventManagementController::class, 'cancel']);
+        Route::post('/events/{event}/cover', [EventManagementController::class, 'cover']);
+        Route::get('/events/{event}/cover', [EventManagementController::class, 'showCover']);
         Route::get('/account/security', [MfaController::class, 'security'])->name('security');
+        Route::post('/account/profile', [ProfileController::class, 'update']);
+        Route::get('/account/export', [ProfileController::class, 'export']);
         Route::post('/account/mfa', [MfaController::class, 'enable'])->middleware('throttle:challenge');
         Route::post('/account/mfa/confirm', [MfaController::class, 'confirm'])->middleware('throttle:challenge');
         Route::post('/account/mfa/recovery-codes', [MfaController::class, 'regenerate'])->middleware('throttle:challenge');
@@ -60,11 +68,15 @@ Route::middleware('auth')->group(function () {
         Route::post('/events/{event}/invitations', [ParticipationController::class, 'invite'])->middleware('throttle:challenge');
         Route::post('/events/{event}/invitations/{invitation}/resend', [ParticipationController::class, 'resend'])->middleware('throttle:challenge');
         Route::post('/events/{event}/invitations/{invitation}/revoke', [ParticipationController::class, 'revoke']);
+        Route::post('/events/{event}/invitations/{invitation}/contact', [ParticipationController::class, 'changeContact'])->middleware('throttle:challenge');
+        Route::post('/events/{event}/invitations/{invitation}/reinstate', [ParticipationController::class, 'reinstate'])->middleware('throttle:challenge');
         Route::post('/events/{event}/rsvp', [ParticipationController::class, 'rsvp']);
         Route::post('/invitations/{token}/challenge', [InvitationAccessController::class, 'issue'])->middleware('throttle:challenge');
         Route::post('/invitations/{token}/verify', [InvitationAccessController::class, 'verify'])->middleware('throttle:challenge');
         Route::middleware('admin.mfa')->group(function () {
-            Route::get('/admin', fn () => Inertia::render('Account/Admin'))->name('admin');
+            Route::get('/admin', [AdminController::class, 'index'])->name('admin');
+            Route::post('/admin/users/{user}', [AdminController::class, 'moderate']);
+            Route::post('/admin/outbox/{outbox}/retry', [AdminController::class, 'retry']);
             Route::post('/admin/support/events/{event}', [EventAccessController::class, 'support'])->middleware('throttle:challenge');
         });
     });

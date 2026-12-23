@@ -1,14 +1,16 @@
 <script setup>
-import { useForm } from '@inertiajs/vue3';
+import { useForm,usePage } from '@inertiajs/vue3';
 import AccountLayout from '../../Layouts/AccountLayout.vue';
 import FormField from '../../Components/FormField.vue';
 defineProps({ enabled: Boolean, required: Boolean, setup: Object, recoveryCodes: Array });
 const password = useForm({ password: '' });
 const confirmation = useForm({ code: '' });
 const sessions = useForm({ password: '' });
+const profile=useForm({name:usePage().props.auth.user.name});
 </script>
 <template>
     <AccountLayout title="Seguridad de mi cuenta">
+        <section class="mb-8"><h2 class="text-lg font-semibold mb-4">Mis datos</h2><form @submit.prevent="profile.post('/account/profile')"><label>Nombre<input v-model="profile.name" required maxlength="100" class="border rounded p-3 w-full" /></label><button :disabled="profile.processing" class="underline min-h-11">Guardar nombre</button></form><a href="/account/export" class="underline min-h-11 inline-flex items-center">Descargar mis datos</a></section>
         <section class="mb-8" aria-labelledby="mfa-title">
             <h2 id="mfa-title" class="mb-3 text-lg font-semibold">Autenticación en dos pasos</h2>
             <p class="mb-5">{{ enabled ? 'MFA está activo.' : 'Protege tu acceso con una aplicación de autenticación.' }} <span v-if="required">Es obligatorio para administración.</span></p>

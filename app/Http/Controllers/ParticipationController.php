@@ -82,4 +82,32 @@ class ParticipationController extends Controller
 
         return back()->with('status', 'Asistencia actualizada. No necesitas reservar regalos para confirmar.');
     }
+
+    public function reinstate(Request $r, Event $event, Invitation $invitation)
+    {
+        $this->owner($r, $event);
+        abort_unless($invitation->event_id === (string) $event->id && $invitation->status === 'revoked' && $event->starts_at->isFuture(), 404);
+        $token = Str::random(64);
+        DB::connection('mongodb')->transaction(function () use ($invitation, $event, $token) {
+            abort_unless(Event::whereKey($event->id)->where('status', 'published')->where('starts_at', '>', now())->increment('access_version'), 409);
+            $invitation->refresh()->forceFill(['status' => 'pending', 'token_hash' => hash('sha256', $token), 'code_hash' => null, 'code_expires_at' => null, 'allow_reactivation' => true, 'expires_at' => $event->delete_at])->save();
+        }, 5);
+        Notification::route('mail', $invitation->normalized_contact)->notify(new EventMessage('Nueva verificación de invitación', 'El organizador te invitó nuevamente. Debes volver a verificar tu acceso.', route('invitation.portal', $token)));
+
+        return back()->with('status', 'Reinvitación enviada; verifica el nuevo código para acceder.');
+    }
+
+    public function changeContact(Request $r, Event $event, Invitation $invitation, InvitationService $service)
+    {
+        $this->owner($r, $event);
+        abort_unless($invitation->event_id === (string) $event->id, 404);
+        $data = $r->validate(['email' => 'required|string|email:rfc|max:254']);
+        $email = strtolower(trim($data['email']));
+        abort_if($email === $invitation->normalized_contact || Invitation::where('event_id', (string) $event->id)->where('normalized_contact', $email)->exists(), 409);
+        $service->revoke($invitation, $r->user());
+        $token = $service->createForEvent($event->fresh(), $r->user(), $email);
+        Notification::route('mail', $email)->notify(new EventMessage('Tu nueva invitación privada', 'Este contacto necesita una nueva verificación. Las reservas anteriores no se transfieren.', route('invitation.portal', $token)));
+
+        return back()->with('status','Nuevo contacto invitado; acceso anterior revocado.');
+    }
 }

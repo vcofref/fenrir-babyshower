@@ -1,5 +1,11 @@
 # Entrega incremental F2–F8
 
+## Estado consolidado
+
+Los apartados siguientes conservan el historial por incremento. La integración F7 posterior resolvió portadas, avisos de cambio, recordatorios, cambio de contacto/reinvitación, avisos de duplicados, HTML/texto y revisión administrativa del correo incierto. F2–F6 cuentan con implementación funcional y pruebas básicas, incluyendo un recorrido integrado. No se declara una certificación de concurrencia/carga, WCAG ni interoperabilidad con todos los clientes de correo: por instrucción del usuario se realizó validación básica.
+
+F7 incorpora panel de cuentas/eventos, moderación auditada, outbox incierto, último mantenimiento, exportación de datos propios, corrección de nombre y aviso informativo del piloto. Las políticas definitivas, prueba de restauración real y piloto externo requieren contexto de despliegue y operador; están documentados y no se presentan como realizados. F8 permanece bloqueada por proveedor, modalidad/monto y credenciales sandbox no definidos.
+
 ## F2 — Eventos
 
 Implementado: creación, edición previa a la celebración, publicación, cancelación, panel por propietario/membresía, fechas UTC con zona IANA y vencimiento a diez días calendario locales. Prueba básica aprobada (10 aserciones), Pint y build correctos.
@@ -21,3 +27,15 @@ Reservas por cantidad absoluta con comparación del valor anterior, transacción
 ## F6 — Cierre
 
 Transición a grace_period, cierre con snapshot mínimo cifrado de destinatarios, purga recuperable de colecciones/imágenes y outbox con clave única. Agradecimiento solo después de verificar purga; cuentas globales conservadas. Cancelación no genera agradecimiento. Datos de entrega se eliminan a las 72 h; cierre técnico a los 7 días (valores iniciales documentados, sujetos a política final). Prueba básica aprobada (7 aserciones). Ante una entrega SMTP ambigua se registra uncertain, sin reenvío automático que pueda duplicar el correo. Pendientes: revisión administrativa de ese estado y formato final HTML/texto; no se garantiza exactamente una entrega externa.
+
+## F7 — Integración
+
+Validación consolidada: 39 pruebas aprobadas y 419 aserciones; son las 33 pruebas anteriores más seis casos básicos nuevos. Pint en 76 archivos, build Vite, HTTP, MongoDB/Redis y smoke de worker/correo aprobados. Scheduler y worker reiniciados para cargar ProcessEvents. El ciclo respeta timeout de 50 segundos por job, inferior al plazo de recuperación de Redis. No se ejecutaron cobros ni envíos reales.
+
+Se integraron los pendientes funcionales anteriores. Scheduler encola ProcessEvents; worker ejecuta con exclusión mutua. Administración requiere MFA, registra motivos y permite moderación y reintentos inciertos explícitos. Los fallos de conexión anteriores al envío tienen backoff; los ambiguos requieren revisión. Se conservan todos los archivos reemplazados en el inventario privado del evento para purgarlos al cerrar.
+
+Prueba integrada básica: creación/publicación, portada recodificada, invitación y OTP, RSVP con acompañante, reserva de unidades, acceso privado, exclusión de identidad de invitado en vista organizadora y cierre con dos notificaciones y borrado de imagen; 23 aserciones aprobadas. No se añadieron baterías extensas de pruebas nuevas. Ver OPERACION_Y_PRIVACIDAD.md para recuperación, límites y decisiones de lanzamiento.
+
+## F8 — Bloqueada
+
+Sección informativa de aportes disponible en /contribute, sin cobros ni publicidad. Se solicitó al usuario proveedor y monto/modalidad. No hay checkout ni webhook que pueda aprobar operaciones sin verificación del proveedor. No se marca terminada esta fase por mostrar una pantalla informativa.

@@ -36,7 +36,7 @@ class EventAccessController extends Controller
             'mine' => $own[(string) $g->id] ?? 0, 'image' => $g->image_key ? '/events/'.$event->id.'/gifts/'.$g->id.'/image' : null,
         ])->values(), 'rsvp' => $member ? ['status' => $member->rsvp_status ?? 'pending', 'companions' => $member->guest_count ?? 0] : null,
             'event' => $event->only(['title', 'description', 'location', 'instructions', 'timezone', 'status', 'allow_companions']) + [
-                'id' => (string) $event->id, 'starts_at' => $event->starts_at?->toIso8601String(),
+                'id' => (string) $event->id, 'cover' => $event->cover_key ? '/events/'.$event->id.'/cover' : null, 'starts_at' => $event->starts_at?->toIso8601String(),
                 'delete_at' => $event->delete_at?->toIso8601String(), 'url' => route('events.portal', $event->public_slug),
                 'owner' => (string) $event->owner_id === (string) auth()->id(),
             ], 'support' => false]);
