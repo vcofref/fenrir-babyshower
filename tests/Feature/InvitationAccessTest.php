@@ -138,6 +138,8 @@ class InvitationAccessTest extends AccessTestCase
         $owner = User::factory()->create();
         $event = $this->eventFor($owner, ['delete_at' => now()->subSecond()]);
         $this->signIn($owner)->get('/events/'.$event->id)->assertNotFound();
+        $event->forceFill(['status' => 'draft'])->save();
+        $this->get('/events/'.$event->id)->assertNotFound();
         $event->forceFill(['delete_at' => now()->addDay(), 'status' => 'closing'])->save();
         $this->get('/events/'.$event->id)->assertNotFound();
     }

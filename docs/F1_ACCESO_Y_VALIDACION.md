@@ -57,7 +57,7 @@ El seeder sintético solo se permite en local/testing, es idempotente y crea `de
 
 ## Validación efectuada
 
-Resultado de cierre: **32 pruebas aprobadas, 350 aserciones**, Pint en 53 archivos y build Vite correcto. Las comprobaciones siguientes se efectuaron sobre datos sintéticos.
+Resultado de cierre: **32 pruebas aprobadas, 351 aserciones**, Pint en 53 archivos y build Vite correcto. Las comprobaciones siguientes se efectuaron sobre datos sintéticos.
 
 - Pruebas de integración sobre `babyshower_testing`, con migraciones/índices reales y limpieza limitada a esa base.
 - Registro normalizado y duplicado, contraseña, rechazo de campos privilegiados y de operadores/arrays como correo.

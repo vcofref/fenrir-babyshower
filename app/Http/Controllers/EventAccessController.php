@@ -32,7 +32,8 @@ class EventAccessController extends Controller
     public function support(Request $request, Event $event)
     {
         $data = $request->validate(['reason' => ['required', 'string', 'min:20', 'max:500']]);
-        abort_unless($event->isAccessible() || $event->status === 'draft', 404);
+        abort_unless($event->isAccessible() || ($event->status === 'draft'
+            && (! $event->delete_at || $event->delete_at->isFuture())), 404);
         AuditLog::create(['actor_id' => (string) $request->user()->id, 'event_id' => (string) $event->id,
             'action' => 'support.event.view', 'reason' => $data['reason']]);
 

@@ -101,7 +101,7 @@ El script de arranque acepta también qa/main. `mongo-init` terminado con códig
 
 Validación al cerrar F0: 4 pruebas aprobadas y 19 aserciones por perfil; Pint aprobado en 29 archivos; build reproducible en tres perfiles; `/` y `/up` respondieron 200 en todos. Se comprobó commit/rollback MongoDB, Redis, procesamiento por worker y correo capturado en Mailpit (dev/qa). El verificador de entorno comprueba 10 condiciones por perfil. No constituye validación de los RF completos.
 
-F1: 32 pruebas/350 aserciones sobre MongoDB real, Pint en 53 archivos y build correcto. Navegador: login/dashboard/seguridad/logout con fixture sintético, responsive 320/375 px y sin errores de consola; fixture eliminado. Worker: tres notificaciones nuevas procesadas y capturadas en Mailpit. Ver el informe F1 y el resultado reproducible de `scripts/verify.ps1` para la entrega actual.
+F1: 32 pruebas/351 aserciones sobre MongoDB real, Pint en 53 archivos y build correcto. Navegador: login/dashboard/seguridad/logout con fixture sintético, responsive 320/375 px y sin errores de consola; fixture eliminado. Worker: tres notificaciones nuevas procesadas y capturadas en Mailpit. Ver el informe F1 y el resultado reproducible de `scripts/verify.ps1` para la entrega actual.
 
 PHPUnit fija también variables `server` porque las variables Docker prevalecían sobre variables simples de pruebas. La base de pruebas es `babyshower_testing`, con transportes aislados. La prueba de transacción comprueba el nombre antes de escribir y elimina solo su colección sintética.
 

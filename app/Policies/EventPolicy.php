@@ -13,6 +13,9 @@ class EventPolicy
         if ($user->status !== 'active' || ! $user->hasVerifiedEmail()) {
             return false;
         }
+        if ($event->delete_at && ! $event->delete_at->isFuture()) {
+            return false;
+        }
         if ($event->status === 'draft') {
             return (string) $event->owner_id === (string) $user->id;
         }
