@@ -32,7 +32,7 @@ class EventAccessController extends Controller
         $member = Membership::where('event_id', (string) $event->id)->where('user_id', (string) auth()->id())->whereNull('revoked_at')->first();
         $own = $member ? Reservation::where('event_id', (string) $event->id)->where('membership_id', (string) $member->id)->pluck('quantity', 'gift_id')->all() : [];
 
-        return Inertia::render('Events/Private', ['gifts' => Gift::where('event_id', (string) $event->id)->orderBy('position')->get()->filter(fn ($g) => $g->active || $g->reserved_qty > 0)->map(fn ($g) => $g->only(['id', 'title', 'description', 'category', 'brand', 'variant', 'unit', 'requested_qty', 'reserved_qty', 'received_qty', 'reference_url', 'reference_price_clp', 'priority', 'notes']) + [
+        return Inertia::render('Events/Private', ['gifts' => Gift::where('event_id', (string) $event->id)->orderBy('position')->get()->filter(fn ($g) => $g->active || $g->reserved_qty > 0)->map(fn ($g) => $g->only(['id', 'title', 'description', 'requested_qty', 'reserved_qty', 'received_qty']) + [
             'mine' => $own[(string) $g->id] ?? 0, 'image' => $g->image_key ? '/events/'.$event->id.'/gifts/'.$g->id.'/image' : null,
         ])->values(), 'rsvp' => $member ? ['status' => $member->rsvp_status ?? 'pending', 'companions' => $member->guest_count ?? 0] : null,
             'event' => $event->only(['title', 'baby_name', 'baby_sex', 'description', 'location', 'instructions', 'timezone', 'status', 'allow_companions']) + [

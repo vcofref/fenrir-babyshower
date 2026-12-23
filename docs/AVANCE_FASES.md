@@ -63,3 +63,9 @@ Build, Pint y 13 pruebas/142 aserciones aprobados. Caso existente de datos famil
 Creación y edición con nueve tarjetas, Ulfito, lenguaje cercano, progreso y revisión antes de guardar. Nombre del bebé opcional, niño/niña/sorpresa, fecha/hora, lugar, estimación de personas, acompañantes, bienvenida, instrucciones y recordatorio opcional. Título propuesto editable; nuevo evento queda en borrador. Zona del navegador al crear y zona original al editar. Estimación independiente del cupo máximo, que solo se activa por elección expresa. Datos nuevos opcionales y compatibles con eventos anteriores.
 
 Pint y build correctos; tres pruebas básicas/64 aserciones aprobadas entre gestión y recorrido integrado. Texto compilado UTF-8 verificado por HTTP; Docker dev saludable. Sin revisión visual automatizada. Memoria actualizada y publicación únicamente en dev.
+
+## Regalos con cuatro campos e importación — 23/12/2026
+
+Formulario y catálogo simplificados a nombre, descripción, cantidad e imagen. Enlace opcional para proponer nombre/descripción/imagen con vista previa editable; cantidad siempre elegida por el usuario. Si falla la tienda, queda disponible la carga manual. Imágenes validadas/recodificadas y privadas al guardar; sin temporales persistidos al importar. Se mantienen reservas, recepción y purga. Descarga protegida por validaciones de destino, DNS fijado, límites y permisos; excepción explícita solicitada a la restricción histórica de descargas remotas.
+
+44 pruebas/490 aserciones, Pint y build aprobados; solo tres casos básicos nuevos. Sitios externos simulados en pruebas, sin prometer acceso a Motherna ni a cualquier tienda. Sin revisión visual automatizada. Memoria actualizada; aplicación disponible en dev y publicación solo a dev.

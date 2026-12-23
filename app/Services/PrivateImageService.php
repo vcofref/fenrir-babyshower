@@ -10,9 +10,20 @@ class PrivateImageService
 {
     public function store(UploadedFile $file): string
     {
-        $info = getimagesize($file->getRealPath());
+        $bytes = $this->sanitize(file_get_contents($file->getRealPath()));
+        $key = 'images/'.Str::uuid().'.jpg';
+        Storage::disk('local')->put($key, $bytes);
+
+        return $key;
+    }
+
+    public function sanitize(string $source): string
+    {
+        abort_unless(strlen($source) <= 5 * 1024 * 1024, 422);
+        $info = @getimagesizefromstring($source);
         abort_unless($info && $info[0] * $info[1] <= 24000000, 422);
-        $image = imagecreatefromstring(file_get_contents($file->getRealPath()));
+        abort_unless(in_array($info['mime'], ['image/jpeg', 'image/png', 'image/webp'], true), 422);
+        $image = @imagecreatefromstring($source);
         abort_unless($image, 422);
         $width = min(1200, imagesx($image));
         $height = max(1, (int) round(imagesy($image) * $width / imagesx($image)));
@@ -24,9 +35,7 @@ class PrivateImageService
         $bytes = ob_get_clean();
         imagedestroy($image);
         imagedestroy($target);
-        $key = 'images/'.Str::uuid().'.jpg';
-        Storage::disk('local')->put($key, $bytes);
 
-        return $key;
+        return $bytes;
     }
 }

@@ -59,6 +59,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/account/sessions/revoke', [AccountController::class, 'revokeSessions'])->middleware('throttle:challenge');
         Route::get('/events/{event}', [EventAccessController::class, 'show'])->name('events.show');
         Route::get('/events/{event}/gifts', [GiftController::class, 'index']);
+        Route::post('/events/{event}/gift-preview', [GiftController::class, 'preview'])->middleware('throttle:challenge');
         Route::post('/events/{event}/gifts', [GiftController::class, 'save']);
         Route::post('/events/{event}/gifts/{gift}', [GiftController::class, 'save']);
         Route::get('/events/{event}/gifts/{gift}/image', [GiftController::class, 'image']);

@@ -4,8 +4,8 @@ import { Link, useForm } from '@inertiajs/vue3';
 import {computed,ref} from 'vue';
 import GiftCard from '../../Components/GiftCard.vue';
 const props=defineProps({ event: Object, support: Boolean, gifts:{type:Array,default:()=>[]},rsvp:Object });
-const category=ref('');const available=ref(false);const mine=ref(false);
-const visible=computed(()=>props.gifts.filter(g=>(!category.value||g.category===category.value)&&(!available.value||g.requested_qty>g.reserved_qty)&&(!mine.value||g.mine>0)));
+const available=ref(false);const mine=ref(false);
+const visible=computed(()=>props.gifts.filter(g=>(!available.value||g.requested_qty>g.reserved_qty)&&(!mine.value||g.mine>0)));
 const action = useForm({});
 const cancelEvent=()=>{if(window.confirm('Cancelar revoca el acceso y programa la eliminación permanente del evento y sus datos. ¿Confirmas la cancelación?'))action.post(`/events/${props.event.id}/cancel`);};
 const cover=useForm({image:null});
@@ -36,7 +36,7 @@ const rsvp = useForm({status:props.rsvp?.status||'pending', companions:props.rsv
         </form>
         <section v-if="!support" class="mt-10"><p class="eyebrow mb-2">DETALLES QUE NOS ACOMPAÑARÁN</p><h2 class="font-serif text-3xl mb-4">Regalos que necesitamos</h2>
             <p class="mb-4">Reserva para coordinar las unidades. La plataforma no vende ni despacha productos; puedes comprarlos donde prefieras.</p>
-            <div class="gift-filters"><label>Categoría<select v-model="category" class="border p-3 w-full"><option value="">Todas</option><option v-for="c in [...new Set(gifts.map(g=>g.category))]" :key="c">{{c}}</option></select></label>
+            <div class="gift-filters">
             <label class="flex gap-3 min-h-11 items-center"><input type="checkbox" v-model="available" /> Solo disponibles</label><label v-if="!event.owner" class="flex gap-3 min-h-11 items-center"><input type="checkbox" v-model="mine" /> Mis regalos</label></div>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"><GiftCard v-for="gift in visible" :key="gift.id" :gift="gift" :event="event" /></div><div v-if="!visible.length" class="empty-celebration"><span class="empty-icon" aria-hidden="true">♡</span><h3>Aún no hay regalos aquí</h3><p>Cuando haya regalos que coincidan con estos filtros, aparecerán en este espacio.</p></div>
         </section>

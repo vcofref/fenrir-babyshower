@@ -14,6 +14,8 @@
     h1, h2, h3 { overflow-wrap: anywhere; }
 }
 @layer components {
+    .gift-link-helper { padding: 18px; border: 1px dashed #cdd8c0; background: #eef2e6; border-radius: 17px; }
+    .gift-image-preview { display: block; width: 100%; max-height: 240px; object-fit: contain; border-radius: 16px; background: #f2f0e8; margin: 12px 0; }
     .app-shell { min-height: 100vh; background: radial-gradient(ellipse at 100% 15%, #f4e9e680, transparent 48%), var(--cream); }
     .site-header { max-width: 1240px; margin: auto; min-height: 104px; padding: 20px 40px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
     .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-family: Georgia, serif; font-size: 30px; font-weight: 700; line-height: 1; text-decoration: none; }

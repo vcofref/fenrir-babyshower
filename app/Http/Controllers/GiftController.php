@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Event;
 use App\Models\Gift;
+use App\Services\GiftLinkService;
 use App\Services\PrivateImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class GiftController extends Controller
@@ -19,7 +21,22 @@ class GiftController extends Controller
         abort_unless(Gate::allows('view', $event) && (string) $event->owner_id === (string) $r->user()->id, 404);
 
         return Inertia::render('Events/Gifts', ['event' => ['id' => (string) $event->id, 'title' => $event->title],
-            'gifts' => Gift::where('event_id', (string) $event->id)->orderBy('position')->get()->map(fn ($g) => $g->only(['id', 'title', 'description', 'category', 'brand', 'variant', 'unit', 'requested_qty', 'reserved_qty', 'active', 'position', 'priority', 'notes', 'reference_url', 'reference_price_clp']))]);
+            'gifts' => Gift::where('event_id', (string) $event->id)->orderBy('position')->get()->map(fn ($g) => $g->only(['id', 'title', 'description', 'requested_qty', 'reserved_qty']) + ['image' => $g->image_key ? '/events/'.$event->id.'/gifts/'.$g->id.'/image' : null])]);
+    }
+
+    public function preview(Request $request, Event $event, GiftLinkService $links)
+    {
+        abort_unless(Gate::allows('view', $event) && (string) $event->owner_id === (string) $request->user()->id
+            && in_array($event->status, ['draft', 'published'], true) && $event->starts_at->isFuture(), 404);
+        $data = $request->validate(['url' => 'required|url:https|max:2000']);
+        try {
+            $result = $links->preview($data['url']);
+        } catch (\Throwable) {
+            $result = ['title' => '', 'description' => '', 'image_data' => null,
+                'message' => 'Esta tienda no permitió completar la referencia. Puedes escribir los datos y subir una imagen; tu regalo se puede guardar igualmente.'];
+        }
+
+        return response()->json($result)->header('Cache-Control', 'private, no-store');
     }
 
     public function save(Request $r, Event $event, PrivateImageService $images, ?Gift $gift = null)
@@ -28,10 +45,13 @@ class GiftController extends Controller
         if ($gift) {
             abort_unless($gift->event_id === (string) $event->id, 404);
         }
-        $data = $r->validate(['title' => 'required|string|max:150', 'description' => 'nullable|string|max:2000', 'category' => 'required|in:pañales,vestuario,higiene,alimentación,descanso,juguetes,otros',
-            'brand' => 'nullable|string|max:100', 'variant' => 'nullable|string|max:150', 'unit' => 'required|string|max:50', 'requested_qty' => 'required|integer|min:1|max:10000',
-            'reference_url' => 'nullable|url:http,https|max:2000', 'reference_price_clp' => 'nullable|integer|min:0', 'priority' => 'required|in:normal,importante,imprescindible',
-            'notes' => 'nullable|string|max:2000', 'position' => 'required|integer|min:0', 'active' => 'required|boolean', 'image' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:5120']);
+        $data = $r->validate(['title' => 'required|string|max:150', 'description' => 'nullable|string|max:2000', 'category' => 'sometimes|in:pañales,vestuario,higiene,alimentación,descanso,juguetes,otros',
+            'brand' => 'nullable|string|max:100', 'variant' => 'nullable|string|max:150', 'unit' => 'sometimes|string|max:50', 'requested_qty' => 'required|integer|min:1|max:10000',
+            'reference_url' => 'nullable|url:http,https|max:2000', 'reference_price_clp' => 'nullable|integer|min:0', 'priority' => 'sometimes|in:normal,importante,imprescindible',
+            'notes' => 'nullable|string|max:2000', 'position' => 'sometimes|integer|min:0', 'active' => 'sometimes|boolean', 'image' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:5120']);
+        if (! $gift) {
+            $data += ['category' => 'otros', 'unit' => 'unidad', 'priority' => 'normal', 'position' => 0, 'active' => true];
+        }
         unset($data['image']);
         $key = $r->hasFile('image') ? $images->store($r->file('image')) : null;
         try {
@@ -44,8 +64,10 @@ class GiftController extends Controller
                     $fresh = Event::findOrFail($event->id);
                     $fresh->forceFill(['asset_keys' => array_merge($fresh->asset_keys ?? [], [$key])])->save();
                 }
-                abort_if(($gift->reserved_qty ?? 0) > $data['requested_qty'], 422);
-                abort_if($gift && ! $data['active'] && $gift->reserved_qty > 0, 422);
+                if (($gift->reserved_qty ?? 0) > $data['requested_qty']) {
+                    throw ValidationException::withMessages(['requested_qty' => 'La cantidad no puede ser menor a los regalos ya reservados.']);
+                }
+                abort_if($gift && isset($data['active']) && ! $data['active'] && $gift->reserved_qty > 0, 422);
                 ($gift ?? new Gift)->forceFill($data + ['event_id' => (string) $event->id] + ($key ? ['image_key' => $key] : []))->save();
             }, 5);
         } catch (\Throwable $e) {
