@@ -4,24 +4,30 @@ Fecha: 22/12/2026. Fuente funcional: `CONTEXTO_PROYECTO_BABY_SHOWER.md` v1.0.
 
 ## 1. Diagnóstico del proyecto recibido
 
+**Estado: completado.** Inventario del proyecto recibido documentado y contrastado con la base implementada. El diagnóstico siguiente describe el estado de recepción, no funcionalidades actuales.
+
 Se recibió un esqueleto Laravel 11 con PHP local 8.3.22, Composer lock, Vite 6 y Tailwind 3. No existía repositorio Git, Dockerfile, Compose, Vue, Inertia ni integración MongoDB. La portada era la bienvenida de Laravel. Las migraciones de usuarios, sesiones, cache y trabajos eran relacionales. No existían modelos/controladores de eventos, invitaciones, regalos o reservas, ni pruebas del dominio. `vendor` estaba instalado localmente; no debe versionarse.
 
 Las pruebas iniciales eran las de ejemplo de Laravel. No constituyen evidencia de cumplimiento de los 20 casos de aceptación. El archivo `.env` recibido se conserva privado y no se publica.
 
 ## 2. Entrega de esta primera instancia (F0)
 
-- Inicializar Git y conectar `https://github.com/vcofref/fenrir-babyshower.git`.
-- Crear `main`, `qa`, `dev`; mantener una configuración común parametrizada, sin código divergente por entorno.
-- Docker: PHP 8.3 FPM/Composer, Nginx, MongoDB 7 replica set de un nodo, inicializador recuperable, Redis con AOF, worker Laravel, scheduler y Mailpit. Node 22 es un contenedor de herramientas para instalar/compilar; no requiere proceso permanente cuando se sirve el build de Vite.
-- Instalar adaptadores oficiales MongoDB e Inertia compatibles con Laravel 11 y Vue 3; generar ambos lockfiles.
-- Sustituir migraciones SQL del esqueleto por una colección de usuarios MongoDB. Sesiones/cache/colas utilizan Redis; los fallos de trabajos se registran en archivo privado persistente. El outbox durable de negocio se implementará en F6.
-- Portada mínima Vue/Inertia que identifica dev/qa; `main` oculta la etiqueta pública. No presenta flujos aún inexistentes como funcionales.
-- Plantillas sin secretos y script reproducible de arranque para cada entorno.
-- Validar build, pruebas base, acceso HTTP, MongoDB/transacciones, Redis, correo, worker y scheduler; registrar resultados reales en `VALIDACION_INICIAL.md`.
+**Estado: completado para desarrollo local.** Evidencia y comandos de reproducción en [VALIDACION_INICIAL.md](VALIDACION_INICIAL.md). La auditoría de dependencias mantiene una excepción explícita que bloquea producción real.
+
+- [x] Inicializar Git y conectar `https://github.com/vcofref/fenrir-babyshower.git`.
+- [x] Crear `main`, `qa`, `dev`; mantener una configuración común parametrizada, sin código divergente por entorno.
+- [x] Docker: PHP 8.3 FPM/Composer, Nginx, MongoDB 7 replica set de un nodo, inicializador recuperable, Redis con AOF, worker Laravel, scheduler y Mailpit. Node 22 es un contenedor de herramientas para instalar/compilar; no requiere proceso permanente cuando se sirve el build de Vite.
+- [x] Instalar adaptadores oficiales MongoDB e Inertia compatibles con Laravel 11 y Vue 3; generar ambos lockfiles.
+- [x] Sustituir migraciones SQL del esqueleto por una colección de usuarios MongoDB. Sesiones/cache/colas utilizan Redis; los fallos de trabajos se registran en archivo privado persistente. El outbox durable de negocio se implementará en F6.
+- [x] Portada mínima Vue/Inertia que identifica dev/qa; `main` oculta la etiqueta pública. No presenta flujos aún inexistentes como funcionales.
+- [x] Plantillas sin secretos y script reproducible de arranque para cada entorno.
+- [x] Validar build, pruebas base, acceso HTTP, MongoDB/transacciones, Redis, correo, worker y scheduler; registrar resultados reales en `VALIDACION_INICIAL.md`.
 
 Esta entrega habilita desarrollo; no implementa los RF completos ni equivale a publicar una aplicación productiva en Internet.
 
 ## 3. Entornos y promoción
+
+**Estado: completado para el alcance local y la promoción en GitHub.** Procedimiento operativo en [ENTORNOS_Y_PROMOCION.md](ENTORNOS_Y_PROMOCION.md). El despliegue a infraestructura externa queda fuera de esta entrega porque no hay servidores/dominios definidos.
 
 | Rama | APP_ENV | DEPLOY_ENV | Archivo privado | Puerto web local | Correo local |
 |---|---|---|---|---|---|
@@ -31,9 +37,9 @@ Esta entrega habilita desarrollo; no implementa los RF completos ni equivale a p
 
 Compose crea redes y volúmenes por proyecto (`babyshower-dev`, `babyshower-qa`, `babyshower-main`). Cada entorno tiene base, prefijo Redis, cookie y APP_KEY propios. Las ramas no seleccionan automáticamente credenciales: el operador/CI elige explícitamente la plantilla al desplegar. Cambiar de rama nunca cambia el entorno de un contenedor ya creado.
 
-Los tres perfiles son simulaciones locales aisladas en datos, enlazadas a loopback y sin correo real. Comparten el checkout y `public/build`: para ejecutar versiones de código distintas simultáneamente deben usarse clones/worktrees separados y puertos propios. No ejecutar `config:cache` en este checkout compartido entre entornos. Despliegues reales requieren artefactos inmutables, secretos externos, TLS, MongoDB autenticado, Redis protegido y almacenamiento privado con copias verificadas. No exponer directamente este Compose a Internet.
+Los tres perfiles son simulaciones locales aisladas en datos, enlazadas a loopback y sin correo real. Comparten el checkout y `public/build`: para ejecutar versiones de código distintas simultáneamente deben usarse clones/worktrees separados y puertos propios. `bootstrap/cache` tiene un volumen por entorno y la imagen PHP se etiqueta por perfil, evitando compartir cache de configuración o sobrescribir la etiqueta de otro entorno. Despliegues reales requieren artefactos inmutables, secretos externos, TLS, MongoDB autenticado, Redis protegido y almacenamiento privado con copias verificadas. No exponer directamente este Compose a Internet.
 
-Flujo: `feature/*` desde dev → PR a dev → PR dev a qa → aceptación → PR qa a main. Correcciones urgentes desde main se reintegran a qa/dev. Recomendación pendiente de aplicar en GitHub: proteger main/qa, requerir PR y checks, impedir force-push y borrado. No se configura despliegue automático sin servidores/dominios/secretos definidos.
+Flujo: `feature/*` desde dev → PR a dev → PR dev a qa → aceptación → PR qa a main. Correcciones urgentes `hotfix/*` desde main entran por PR a main y se reintegran por PR main a qa/dev. `main` y `qa` requieren PR, checks `foundation` y `promotion`, rama actualizada y conversaciones resueltas; se impiden force-push y borrado, también para administradores. No se exige aprobación de un segundo revisor mientras exista un único mantenedor. CI comprueba infraestructura real, reglas de promoción, build y pruebas; publica la auditoría de dependencias con su excepción explícita. No se configura despliegue automático sin servidores/dominios/secretos definidos.
 
 ## 4. Backlog detallado, en orden de dependencia
 

@@ -13,7 +13,7 @@ Se levantaron las tres pilas locales: `babyshower-dev`, `babyshower-qa` y `babys
 | Laravel | 11.57.2; MongoDB Laravel 5.8.2; Inertia Laravel 2.0.28 |
 | Migraciones | Colección users e índice único de email aplicados en los tres entornos |
 | Pruebas | 4 aprobadas, 19 aserciones: base, portada Inertia, commit/rollback MongoDB, Redis |
-| Pint | 28 archivos aprobados |
+| Pint | 29 archivos aprobados al completar los puntos 1–3 |
 | Worker real | Trabajo sintético procesado por Redis/worker en dev y qa |
 | Correo | Mensaje sintético recibido en Mailpit; no se envió correo real |
 | Scheduler | Proceso activo y consultas periódicas; sin comandos de dominio programados todavía |
@@ -40,8 +40,18 @@ Los perfiles qa/main tienen debug desactivado. `main` simula configuración de p
 - Las variables de proceso Docker prevalecían sobre las variables simples de PHPUnit: se fijaron también variables `server` para asegurar base `babyshower_testing` y transportes de pruebas aislados. El test aborta antes de escribir si detecta otra base.
 - Composer bloqueó la resolución por avisos del stack exigido. Se utilizó `--no-blocking` solo durante la resolución inicial para mantener Laravel 11, sin desactivar auditorías en configuración. El detalle está en `dependency-audit.json`. La actualización/revisión del stack es un requisito previo a producción con datos reales.
 - Las pruebas verifican la infraestructura; no validan aún RF-01 a RF-09. No se han implementado autenticación funcional, invitaciones, RSVP, catálogo, reservas, purga ni agradecimientos.
-- Las tres pilas comparten checkout/assets. La separación de versiones simultáneas requiere clones/worktrees; un despliegue real requiere imágenes inmutables y secretos externos.
-- No se configuraron protecciones de ramas ni despliegues automáticos remotos; se documentó el flujo de promoción.
+- Las tres pilas comparten checkout/assets, con bootstrap/cache e imágenes etiquetadas separados por entorno. La separación de versiones simultáneas requiere clones/worktrees; un despliegue real requiere imágenes inmutables y secretos externos.
+- Se configuraron protecciones main/qa y GitHub Environments dev/qa/main. Foundation CI verifica infraestructura y promoción; no despliega automáticamente a servidores externos.
+
+## Cierre de los puntos 1–3
+
+- Diagnóstico documentado y F0 completada para desarrollo local.
+- `scripts/start.ps1` repetido en dev/qa/main sin cambiar claves ni eliminar datos: migraciones sin pendientes y replica set existente recuperado.
+- `scripts/verify.ps1` aprobado en los tres perfiles: 4 pruebas/19 aserciones por perfil, Pint, Composer, build, `/` y `/up`.
+- 10 comprobaciones de configuración efectiva por perfil y healthchecks activos para todos los procesos permanentes.
+- Reglas de promoción comprobadas con escenarios dev→qa, qa→main, feature→dev, hotfix→main y main→qa aceptados; feature→main rechazado.
+- API GitHub confirmó PR/checks requeridos, administradores incluidos y prohibición de force-push/borrado en qa/main. Confirmó entornos y variables por rama.
+- Configuración reproducible en `.github/branch-protection.json` y `scripts/github-governance.py`; pipeline versionado en `.github/workflows/ci.yml`. Consultar las ejecuciones y PR de GitHub para la evidencia remota actual.
 
 ## Reproducción
 

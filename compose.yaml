@@ -1,13 +1,14 @@
 name: babyshower-${DEPLOY_ENV:-dev}
 x-php: &php
   build: .
-  image: babyshower-php:local
+  image: babyshower-php:${DEPLOY_ENV:-dev}
   working_dir: /var/www/html
   env_file: ${APP_ENV_FILE:-.env}
   volumes:
     - .:/var/www/html
     - vendor:/var/www/html/vendor
     - storage:/var/www/html/storage
+    - bootstrap_cache:/var/www/html/bootstrap/cache
   restart: unless-stopped
 services:
   app:
@@ -29,16 +30,31 @@ services:
     depends_on:
       app: { condition: service_healthy }
     restart: unless-stopped
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1/up']
+      interval: 10s
+      timeout: 5s
+      retries: 12
   worker:
     <<: *php
     command: php artisan queue:work redis --sleep=3 --tries=3 --timeout=60
     depends_on:
       app: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, php, -r, "exit(str_contains(file_get_contents('/proc/1/cmdline'), 'queue:work') ? 0 : 1);"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
   scheduler:
     <<: *php
     command: php artisan schedule:work
     depends_on:
       app: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, php, -r, "exit(str_contains(file_get_contents('/proc/1/cmdline'), 'schedule:work') ? 0 : 1);"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
   mongo:
     image: mongo:7.0
     command: [mongod, --replSet, rs0, --bind_ip_all]
@@ -84,3 +100,4 @@ volumes:
   storage:
   mongo:
   redis:
+  bootstrap_cache:
