@@ -39,3 +39,9 @@ Prueba integrada básica: creación/publicación, portada recodificada, invitaci
 ## F8 — Bloqueada
 
 Sección informativa de aportes disponible en /contribute, sin cobros ni publicidad. Se solicitó al usuario proveedor y monto/modalidad. No hay checkout ni webhook que pueda aprobar operaciones sin verificación del proveedor. No se marca terminada esta fase por mostrar una pantalla informativa.
+
+## Mejora visual — 23/12/2026
+
+Diseño responsivo con paleta pastel de baby shower, ilustración SVG propia, marca compartida y nueva portada. Navegación y formularios unificados; panel de eventos con tarjetas/estado vacío, galería de regalos con disponibilidad, filtros agrupados, editor de regalos a dos columnas y estadísticas de invitados. Se conservan los flujos existentes y el aislamiento de entornos.
+
+Comprobación básica: build Vite de todos los componentes y suite existente (39 pruebas, 422 aserciones) aprobados; Pint y comprobaciones de entorno. Revisión visual de portada escritorio/móvil y registro en móvil hasta 320 px, sin desbordamiento horizontal en las vistas revisadas. Sin nuevas baterías de pruebas ni certificación de accesibilidad. Memoria actualizada; publicación solo en dev.

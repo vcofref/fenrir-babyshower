@@ -7,6 +7,7 @@ const submit = () => props.event ? form.put(`/events/${props.event.id}`) : form.
 </script>
 <template>
     <AccountLayout :title="event ? 'Editar evento' : 'Crear mi evento'">
+        <p class="mb-6 text-sm leading-7 text-[#69786e]">Una fecha, un lugar y mucha ilusión. Prepara los detalles de tu celebración; podrás revisarlos antes de publicarla.</p>
         <form @submit.prevent="submit" class="space-y-5">
             <div v-for="field in [['title','Nombre'],['local_start','Fecha y hora'],['timezone','Zona horaria'],['location','Lugar o modalidad'],['capacity','Cupo opcional']]" :key="field[0]">
                 <label :for="field[0]" class="block mb-2">{{ field[1] }}</label>

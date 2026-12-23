@@ -1,6 +1,6 @@
 # Memoria del proyecto — Fenrir Baby Shower
 
-Actualizada: 22/12/2026, America/Santiago. Verificar Git/Docker al retomar; no guardar secretos aquí.
+Actualizada: 23/12/2026, America/Santiago. Verificar Git/Docker al retomar; no guardar secretos aquí.
 
 ## Acuerdo de trabajo
 
@@ -69,3 +69,11 @@ Arrancar: scripts/start.ps1 -Environment dev. Verificar: scripts/verify.ps1 -Env
 Auditoría vigente registrada: 46 avisos en Laravel (35), MongoDB Laravel (9) y Fortify (2). Se mantuvo el stack solicitado con excepciones de comando --no-blocking, sin desactivar auditorías globales. Rutas automáticas Fortify desactivadas; componentes MFA con controladores propios. Resolver el stack antes de producción real.
 
 Pendientes externos: responsable/contacto legal, proveedores, política comercial de aportes, infraestructura/dominios/TLS/secretos, retención definitiva, restauración ensayada y piloto autorizado. No declarar desarrollo 100% completo mientras F8 esté bloqueada; distinguir validación básica aprobada de verificaciones externas no realizadas.
+
+## Interfaz pastel — 23/12/2026
+
+Solicitud: diseño moderno, responsivo e inspirado en una celebración de baby shower. Identidad crema/rosa/lavanda/salvia con tipografía serif en títulos y sans local en textos; sin fuentes, imágenes remotas ni nuevas dependencias. Logo compartido BrandMark y arte SVG decorativo CelebrationArt (oso, globos, regalos). Portada completa con pasos reales y CTA; enlaces respetan sesión autenticada. El indicador de entorno sigue visible fuera de main.
+
+AccountLayout aplica navegación, encabezados, formularios y pie comunes a las pantallas de cuenta, acceso, eventos, errores y administración. Dashboard usa tarjetas y estado vacío; evento privado usa detalles agrupados, filtros y fichas con disponibilidad visual; gestión de regalos en dos columnas y estadísticas de invitados en tarjetas. Se conservan rutas, permisos y acciones existentes. No se añadieron funciones de pagos.
+
+Validación visual básica en navegador: portada de escritorio (1280 px) y móvil (390 px), registro móvil (390 y 320 px) y navegación hacia registro/login; anchos inspeccionados sin desbordamiento horizontal. No se certificó WCAG ni se revisaron visualmente todas las pantallas privadas; sí se compilaron todos los componentes. Foco visible, controles táctiles, textos oscuros y prefers-reduced-motion. Se ejecutó scripts/verify.ps1 en dev: 39 pruebas existentes/422 aserciones, Pint, build y smoke/HTTP. No se amplió la batería de pruebas.

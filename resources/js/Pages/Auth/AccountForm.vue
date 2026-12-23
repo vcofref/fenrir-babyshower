@@ -14,6 +14,7 @@ const submit = () => form.post(current.value[1], { onFinish: () => form.reset('p
 </script>
 <template>
     <AccountLayout :title="current[0]">
+        <p class="mb-7 text-sm leading-7 text-[#69786e]">{{ mode === 'register' ? 'Empieza a preparar una bienvenida llena de cariño. Tu celebración tendrá su propio espacio privado.' : mode === 'login' ? 'Tu próxima celebración te espera. Entra para seguir preparando cada detalle.' : 'Te ayudamos a volver a tu espacio de celebraciones.' }}</p>
         <form @submit.prevent="submit">
             <FormField v-if="mode === 'register'" id="name" v-model="form.name" label="Nombre" autocomplete="name" :error="form.errors.name" />
             <FormField id="email" v-model="form.email" type="email" label="Correo electrónico" autocomplete="email" :error="form.errors.email" />
