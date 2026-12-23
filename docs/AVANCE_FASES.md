@@ -79,3 +79,9 @@ Tres pruebas básicas/51 aserciones aprobadas y Pint correcto. Seis muestras env
 ## Lista y eliminación de regalos — 23/12/2026
 
 Guardado con retorno explícito a la lista actualizada; limpieza del formulario, imagen y enlace y foco para el siguiente regalo. Botón Eliminar con confirmación; permisos y restricciones de reservas/recibidos verificados en transacción. Imágenes inaccesibles al eliminar la ficha e inventariadas para purga de evento. Siete pruebas básicas/114 aserciones, Pint y build aprobados. Memoria actualizada y publicación a dev.
+
+## Extracción de referencias — 23/12/2026
+
+Investigación documentada en IMPORTACION_REGALOS.md y mejoras del parser, API Shopify permitida, variantes, caché, pausas y diagnósticos. Docker reconstruido con WebP, que faltaba en GD. 49 pruebas/592 aserciones aprobadas y revalidación específica Shopify tras ajuste de conservación de parciales. Sin navegador renderizado configurado.
+
+Las cuatro muestras reales siguen limitadas: Motherna/Minibee 429, Falabella 403, Mercado Libre página interactiva sin producto. No se declara solucionada su importación automática. Se mantienen referencia/manual y se documenta el diseño pendiente para renderizado o acceso autorizado. Memoria actualizada; publicación solo dev.

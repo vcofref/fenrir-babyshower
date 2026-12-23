@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\GiftImportException;
 use App\Models\Event;
 use App\Models\Gift;
 use App\Models\Reservation;
@@ -32,6 +33,9 @@ class GiftController extends Controller
         $data = $request->validate(['url' => 'required|url:https|max:2000']);
         try {
             $result = $links->preview($data['url']);
+        } catch (GiftImportException $exception) {
+            $result = ['title' => '', 'description' => '', 'image_data' => null, 'reason' => $exception->reason,
+                'message' => GiftImportException::explanation($exception->reason)];
         } catch (\Throwable) {
             $result = ['title' => '', 'description' => '', 'image_data' => null,
                 'message' => 'Esta tienda no permitió completar la referencia. Puedes escribir los datos y subir una imagen; tu regalo se puede guardar igualmente.'];

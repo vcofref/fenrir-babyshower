@@ -11,6 +11,69 @@ use Illuminate\Support\Facades\Storage;
 
 class GiftTest extends AccessTestCase
 {
+    public function test_metadata_fallbacks_and_interactive_pages_are_identified(): void
+    {
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://shop.test/fallback' => Http::response(gzencode('<script type="application/ld+json">{"@type":"https://schema.org/ProductGroup","name":"","description":""}</script><meta property="og:title" content="Bañera bebé"><meta name="twitter:description" content="Con cariño para el bebé">'), 200, ['Content-Type' => 'text/html', 'Content-Encoding' => 'gzip']),
+            'https://shop.test/microdata' => Http::response(mb_convert_encoding('<main itemscope itemtype="https://schema.org/Product"><h1 itemprop="name">Pañales suaves</h1><div itemprop="description">Talla recién nacido</div></main>', 'ISO-8859-1', 'UTF-8'), 200, ['Content-Type' => 'text/html; charset=ISO-8859-1']),
+            'https://shop.test/interactive' => Http::response('<html><head><title>Mercado Libre</title></head><body><script>window.location = "/access";</script></body></html>', 200, ['Content-Type' => 'text/html']),
+        ]);
+        $fallback = $this->links()->preview('https://shop.test/fallback');
+        $this->assertSame('Bañera bebé', $fallback['title']);
+        $this->assertSame('Con cariño para el bebé', $fallback['description']);
+        $microdata = $this->links()->preview('https://shop.test/microdata');
+        $this->assertSame('Pañales suaves', $microdata['title']);
+        $this->assertSame('Talla recién nacido', $microdata['description']);
+        $interactive = $this->links()->preview('https://shop.test/interactive');
+        $this->assertSame('', $interactive['title']);
+        $this->assertSame('interactive_page', $interactive['reason']);
+    }
+
+    public function test_shopify_public_api_preserves_selected_variant_and_webp_image(): void
+    {
+        $this->assertTrue(function_exists('imagewebp'), 'PHP must support WebP.');
+        $image = imagecreatetruecolor(20, 20);
+        ob_start();
+        imagewebp($image);
+        $bytes = ob_get_clean();
+        imagedestroy($image);
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://shop.test/products/dummy?variant=42' => Http::response('<script>Shopify.shop="shop.test";</script><h1>Chupete</h1>', 200, ['Content-Type' => 'text/html']),
+            'https://shop.test/products/dummy?variant=43' => Http::response('<script>Shopify.shop="shop.test";</script><h1>Chupete</h1>', 200, ['Content-Type' => 'text/html']),
+            'https://shop.test/products/dummy.js' => Http::sequence()->push(['title' => 'Chupete bebé', 'description' => '<p>Suave para tu bebé</p>', 'variants' => [['id' => 42, 'title' => 'Verde', 'featured_image' => ['src' => 'https://shop.test/green.webp']]]], 200, ['Content-Type' => 'application/json'])->push('', 429, ['Retry-After' => '120']),
+            'https://shop.test/green.webp' => Http::response($bytes, 200, ['Content-Type' => 'image/webp']),
+        ]);
+        $result = $this->links()->preview('https://shop.test/products/dummy?variant=42');
+        $this->assertSame('Chupete bebé - Verde', $result['title']);
+        $this->assertSame('Suave para tu bebé', $result['description']);
+        $this->assertSame('shopify', $result['source']);
+        $this->assertStringStartsWith('data:image/jpeg;base64,', $result['image_data']);
+        $this->assertSame($result, $this->links()->preview('https://shop.test/products/dummy?variant=42'));
+        Http::assertSentCount(3);
+        $partial = $this->links()->preview('https://shop.test/products/dummy?variant=43');
+        $this->assertSame('Chupete', $partial['title']);
+        $this->assertNull($partial['image_data']);
+        $this->assertStringContainsString('pausa', $partial['message']);
+        Http::assertSentCount(5);
+    }
+
+    public function test_rate_limit_stops_further_requests_and_reports_the_real_reason(): void
+    {
+        $owner = User::factory()->create();
+        $event = $this->eventFor($owner);
+        $this->app->instance(GiftLinkService::class, $this->links());
+        Http::preventStrayRequests();
+        Http::fake(['https://shop.test/products/blocked?variant=42' => Http::response('', 429, ['Retry-After' => '120'])]);
+        $this->signIn($owner);
+        for ($i = 0; $i < 2; $i++) {
+            $this->postJson('/events/'.$event->id.'/gift-preview', ['url' => 'https://shop.test/products/blocked?variant=42'])
+                ->assertOk()->assertJsonPath('reason', 'rate_limited')->assertJsonPath('image_data', null);
+        }
+        Http::assertSentCount(1);
+    }
+
     public function test_gift_list_refreshes_after_saving_and_deletion_protects_commitments(): void
     {
         Storage::fake('local');
