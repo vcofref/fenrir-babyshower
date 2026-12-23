@@ -46,8 +46,14 @@ Diseño responsivo con paleta pastel de baby shower, ilustración SVG propia, ma
 
 Comprobación básica: build Vite de todos los componentes y suite existente (39 pruebas, 422 aserciones) aprobados; Pint y comprobaciones de entorno. Revisión visual de portada escritorio/móvil y registro en móvil hasta 320 px, sin desbordamiento horizontal en las vistas revisadas. Sin nuevas baterías de pruebas ni certificación de accesibilidad. Memoria actualizada; publicación solo en dev.
 
-## Ajuste de registro ? 23/12/2026
+## Ajuste de registro — 23/12/2026
 
-Bienvenida por cinco tarjetas con avance lateral y regreso, siete v?nculos familiares/amistad, nombre y apellido, papitos condicionales y omisi?n independiente, correo y contrase?a con bot?n para verla sin repetirla. Perfil familiar cifrado y privado, incluido en exportaci?n propia; validaci?n de servidor y descarte de respuestas omitidas. Cuentas existentes y recuperaci?n de contrase?a conservadas. Aviso de privacidad actualizado.
+Bienvenida por cinco tarjetas con avance lateral y regreso, siete vínculos familiares/amistad, nombre y apellido, papitos condicionales y omisión independiente, correo y contraseña con botón para verla sin repetirla. Perfil familiar cifrado y privado, incluido en exportación propia; validación de servidor y descarte de respuestas omitidas. Cuentas existentes y recuperación de contraseña conservadas. Aviso de privacidad actualizado.
 
-40 pruebas/439 aserciones aprobadas (un caso nuevo y ajustes a los existentes), Pint y build correctos. Docker dev levantado, /register HTTP 200. No hubo revisi?n visual automatizada: navegador integrado no disponible. Memoria actualizada; cambios destinados a dev.
+40 pruebas/439 aserciones aprobadas (un caso nuevo y ajustes a los existentes), Pint y build correctos. Docker dev levantado, /register HTTP 200. No hubo revisión visual automatizada: navegador integrado no disponible. Memoria actualizada; cambios destinados a dev.
+
+## Corrección de español e identidad Ulfito — 23/12/2026
+
+Restauradas tildes, ñ, signos e iconos que se habían sustituido por ? en el registro y en textos del incremento anterior. Fuentes UTF-8 y contenido compilado servido verificados. Ulfito, rostro oficial, integrado en marca compartida, portada, bienvenida de registro y panel vacío; originales preservados y derivados ligeros responsivos generados mediante scripts/prepare-ulfito.php.
+
+Build, Pint y 13 pruebas/142 aserciones aprobados. Caso existente de datos familiares verificado con nombres españoles acentuados (17 aserciones). Páginas e imágenes HTTP 200, UTF-8 correcto. Navegador no disponible: revisión visual pendiente del usuario. Aplicación dev queda levantada y memoria actualizada.

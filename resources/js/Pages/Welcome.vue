@@ -1,7 +1,7 @@
 <script setup>
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import BrandMark from '../Components/BrandMark.vue';
-import CelebrationArt from '../Components/CelebrationArt.vue';
+import Ulfito from '../Components/Ulfito.vue';
 defineProps({ environment: String });
 const page = usePage();
 const features = [
@@ -26,7 +26,7 @@ const features = [
                     <div class="hero-actions"><Link :href="page.props.auth?.user ? '/events/create' : '/register'" class="btn-primary">Crear mi baby shower <span aria-hidden="true">↗</span></Link><a href="#como-funciona" class="text-link">Descubre cómo funciona <span aria-hidden="true">↓</span></a></div>
                     <div class="hero-reassurance"><span class="mini-hearts" aria-hidden="true">♡ ♡ ♡</span><span>Tu celebración, tu gente, tu espacio privado.</span></div>
                 </div>
-                <div class="hero-artwork"><span class="art-caption">oh, baby!</span><CelebrationArt /><div class="floating-note"><span class="note-icon" aria-hidden="true">♡</span><div><strong>Todo empieza con amor</strong><span>Nosotros te ayudamos con los detalles.</span></div></div></div>
+                <div class="hero-artwork ulfito-hero"><span class="ulfito-greeting">¡Hola! Soy Ulfito ♡</span><Ulfito eager /><div class="floating-note"><span class="note-icon" aria-hidden="true">♡</span><div><strong>Un pequeño compañero para una gran llegada</strong><span>Te acompaño a preparar cada detalle con cariño.</span></div></div></div>
             </section>
             <section id="como-funciona" class="features-section">
                 <div class="section-intro"><p class="eyebrow">MENOS PENDIENTES, MÁS ILUSIÓN</p><h2>Disfruta cada paso de la espera.</h2><p>Organizar un día especial también puede ser sencillo.</p></div>

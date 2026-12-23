@@ -114,6 +114,27 @@
 }
 @media(max-width:767px) { .guest-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }.guest-stat:last-child { grid-column: 1/-1; }.gift-editor { grid-template-columns: 1fr; gap: 24px; }.gift-editor-form { padding: 18px; } }
 
+/* Ulfito is the shared face of the celebration. */
+@layer components {
+    .ulfito-art { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 24px; }
+    .brand-ulfito { overflow: hidden; background: #f8d2b9; border: 1px solid #ead6c7; }
+    .brand-ulfito img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.85); transform-origin: 50% 25%; }
+    .ulfito-hero { padding: 28px 12px 24px; }
+    .ulfito-hero .ulfito-art { border-radius: 48% 48% 24px 24px; box-shadow: 0 18px 55px #b68a6d15; }
+    .ulfito-greeting { position: absolute; z-index: 1; top: 15px; left: 5px; padding: 12px 19px; border: 1px solid #e9e0d4; border-radius: 18px 18px 18px 4px; background: #fffdf7; font: italic 22px Georgia, serif; transform: rotate(-5deg); color: #77614e; box-shadow: 0 6px 25px #6e68500a; }
+    .journey-ulfito { margin-bottom: 24px; }
+    .journey-ulfito .ulfito-art { max-width: 240px; margin: 0 auto; border-radius: 22px; }
+    .journey-ulfito p { margin-top: 12px; text-align: center; font: italic 14px/1.6 Georgia, serif; color: #67596c; }
+    .empty-ulfito { width: 160px; margin: 0 auto 20px; border-radius: 50%; }
+}
+@media(max-width:767px) {
+    .journey-ulfito { display: flex; align-items: center; gap: 15px; margin-bottom: 18px; }
+    .journey-ulfito .ulfito-art { width: 85px; margin: 0; border-radius: 20px; flex-shrink: 0; }
+    .journey-ulfito p { text-align: left; margin-top: 0; font-size: 14px; }
+    .ulfito-hero { padding: 28px 10px 24px; }
+    .ulfito-greeting { font-size: 19px; padding: 10px 16px; }
+}
+
 /* Registration: a quiet, one-card-at-a-time welcome. */
 @layer components {
     .registration-journey { display: grid; grid-template-columns: .8fr 1.2fr; gap: 40px; align-items: start; }

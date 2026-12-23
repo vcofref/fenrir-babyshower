@@ -40,15 +40,15 @@ class AccountAccessTest extends AccessTestCase
 
     public function test_registration_stores_private_family_answers_and_respects_omissions(): void
     {
-        $base = ['first_name' => ' Ana ', 'last_name' => ' Prueba ', 'email' => 'family@example.test', 'password' => 'ValidPassword123'];
+        $base = ['first_name' => ' María ', 'last_name' => ' Muñoz ', 'email' => 'family@example.test', 'password' => 'ValidPassword123'];
         $this->post('/register', [...$base, 'relationship' => 'unknown'])->assertSessionHasErrors('relationship');
         $this->post('/register', [...$base, 'relationship' => 'father'])->assertSessionHasErrors('mother_name');
-        $this->post('/register', [...$base, 'relationship' => 'father', 'mother_name' => 'Nombre privado', 'father_name' => 'Ignorar'])->assertRedirect('/login');
+        $this->post('/register', [...$base, 'relationship' => 'father', 'mother_name' => 'Ángela Peña', 'father_name' => 'Ignorar'])->assertRedirect('/login');
         $user = User::where('email', 'family@example.test')->firstOrFail();
-        $this->assertSame('Ana Prueba', $user->name);
-        $this->assertSame('Nombre privado', $user->registration_profile['mother_name']);
+        $this->assertSame('María Muñoz', $user->name);
+        $this->assertSame('Ángela Peña', $user->registration_profile['mother_name']);
         $this->assertNull($user->registration_profile['father_name']);
-        $this->assertStringNotContainsString('Nombre privado', $user->getRawOriginal('registration_profile'));
+        $this->assertStringNotContainsString('Ángela Peña', $user->getRawOriginal('registration_profile'));
         $this->assertArrayNotHasKey('registration_profile', $user->toArray());
         $this->post('/register', [...$base, 'email' => 'relative@example.test', 'relationship' => 'relative',
             'skip_mother' => true, 'skip_father' => true, 'mother_name' => 'No guardar', 'father_name' => 'No guardar'])->assertRedirect('/login');
