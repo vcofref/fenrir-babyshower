@@ -34,7 +34,7 @@ class MfaController extends Controller
 
     public function enable(Request $request, EnableTwoFactorAuthentication $enable)
     {
-        $request->validate(['password' => ['required', 'current_password']]);
+        $request->validate(['password' => ['bail', 'required', 'string', 'max:128', 'current_password']]);
         abort_if($request->user()->hasEnabledTwoFactorAuthentication(), 409);
         Cache::lock('mfa:'.$request->user()->id, 10)->block(3, function () use ($request, $enable) {
             $user = $request->user()->refresh();
@@ -69,7 +69,7 @@ class MfaController extends Controller
 
     public function regenerate(Request $request, GenerateNewRecoveryCodes $regenerate)
     {
-        $request->validate(['password' => ['required', 'current_password']]);
+        $request->validate(['password' => ['bail', 'required', 'string', 'max:128', 'current_password']]);
         abort_unless($request->user()->hasEnabledTwoFactorAuthentication(), 403);
         Cache::lock('mfa:'.$request->user()->id, 10)->block(3, function () use ($request, $regenerate) {
             $user = $request->user()->refresh();

@@ -134,7 +134,7 @@ class AccountController extends Controller
 
     public function revokeSessions(Request $request)
     {
-        $request->validate(['password' => ['required', 'current_password']]);
+        $request->validate(['password' => ['bail', 'required', 'string', 'max:128', 'current_password']]);
         $request->user()->increment('session_version');
 
         return $this->logout($request);

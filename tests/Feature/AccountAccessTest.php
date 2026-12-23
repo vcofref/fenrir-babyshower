@@ -137,4 +137,15 @@ class AccountAccessTest extends AccessTestCase
         $this->post('/login', ['email' => ['$ne' => null], 'password' => 'ValidPassword123'])->assertSessionHasErrors('email');
         $this->assertGuest();
     }
+
+    public function test_security_actions_reject_non_string_passwords_before_hash_checks(): void
+    {
+        $user = User::factory()->create();
+        $this->signIn($user);
+        foreach (['/account/mfa', '/account/mfa/recovery-codes', '/account/sessions/revoke'] as $path) {
+            $this->post($path, ['password' => ['$ne' => null]])->assertSessionHasErrors('password');
+        }
+        $this->assertSame(0, $user->fresh()->session_version);
+        $this->assertNull($user->fresh()->two_factor_secret);
+    }
 }

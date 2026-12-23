@@ -57,10 +57,10 @@ El seeder sintético solo se permite en local/testing, es idempotente y crea `de
 
 ## Validación efectuada
 
-Resultado de cierre: **32 pruebas aprobadas, 351 aserciones**, Pint en 53 archivos y build Vite correcto. Las comprobaciones siguientes se efectuaron sobre datos sintéticos.
+Resultado de cierre: **33 pruebas aprobadas, 361 aserciones**, Pint en 53 archivos y build Vite correcto. Las comprobaciones siguientes se efectuaron sobre datos sintéticos.
 
 - Pruebas de integración sobre `babyshower_testing`, con migraciones/índices reales y limpieza limitada a esa base.
-- Registro normalizado y duplicado, contraseña, rechazo de campos privilegiados y de operadores/arrays como correo.
+- Registro normalizado y duplicado, contraseña, rechazo de campos privilegiados y de operadores/arrays como correo o contraseña; las acciones sensibles validan el tipo antes de comprobar el hash.
 - Login genérico, throttle, verificación firmada/expirada/de otra cuenta, recuperación de un uso/expirada, suspensión, logout y revocación/expiración de sesiones.
 - CA-01: enlace anónimo solo muestra portal genérico sin metadatos privados.
 - CA-02: enlace reenviado y código de otra invitación no autorizan; el destino del correo no se puede cambiar desde el formulario.
