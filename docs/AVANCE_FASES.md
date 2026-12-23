@@ -13,3 +13,7 @@ Interfaz de invitaciones individuales, reenvío con rotación del enlace, revoca
 ## F4 — Catálogo
 
 Fichas administrables con variantes, precio, prioridad, orden, estado e imagen privada recodificada a JPEG sin EXIF. Imágenes limitadas a 5 MB/24 megapíxeles y servidas solo tras autorización. No se descargan URLs remotas. Bloqueados ajustes incompatibles con reservas. Build/Pint y prueba básica de alta/permiso aprobados. Pendiente: advertencias de duplicados y revisión visual integral.
+
+## F5 — Reservas
+
+Reservas por cantidad absoluta con comparación del valor anterior, transacción MongoDB y serialización por documento de evento. Se valida disponibilidad y recepción agregada; solo se proyecta la reserva propia, nunca identidades ajenas. Filtros y Mis regalos incorporados. Prueba básica de saldo/rechazo/liberación aprobada (8 aserciones), Pint/build correctos. No se han ejecutado pruebas de carga/concurrencia múltiple; no se declara verificado ese criterio todavía.

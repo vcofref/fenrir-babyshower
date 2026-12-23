@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\Event;
+use App\Models\Gift;
+use App\Models\Membership;
+use App\Models\Reservation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -26,11 +29,17 @@ class EventAccessController extends Controller
     {
         abort_unless(Gate::allows('view', $event), 404);
 
-        return Inertia::render('Events/Private', ['event' => $event->only(['title', 'description', 'location', 'instructions', 'timezone', 'status']) + [
-            'id' => (string) $event->id, 'starts_at' => $event->starts_at?->toIso8601String(),
-            'delete_at' => $event->delete_at?->toIso8601String(), 'url' => route('events.portal', $event->public_slug),
-            'owner' => (string) $event->owner_id === (string) auth()->id(),
-        ], 'support' => false]);
+        $member = Membership::where('event_id', (string) $event->id)->where('user_id', (string) auth()->id())->whereNull('revoked_at')->first();
+        $own = $member ? Reservation::where('event_id', (string) $event->id)->where('membership_id', (string) $member->id)->pluck('quantity', 'gift_id')->all() : [];
+
+        return Inertia::render('Events/Private', ['gifts' => Gift::where('event_id', (string) $event->id)->orderBy('position')->get()->filter(fn ($g) => $g->active || $g->reserved_qty > 0)->map(fn ($g) => $g->only(['id', 'title', 'description', 'category', 'brand', 'variant', 'unit', 'requested_qty', 'reserved_qty', 'received_qty', 'reference_url', 'reference_price_clp', 'priority', 'notes']) + [
+            'mine' => $own[(string) $g->id] ?? 0, 'image' => $g->image_key ? '/events/'.$event->id.'/gifts/'.$g->id.'/image' : null,
+        ])->values(), 'rsvp' => $member ? ['status' => $member->rsvp_status ?? 'pending', 'companions' => $member->guest_count ?? 0] : null,
+            'event' => $event->only(['title', 'description', 'location', 'instructions', 'timezone', 'status', 'allow_companions']) + [
+                'id' => (string) $event->id, 'starts_at' => $event->starts_at?->toIso8601String(),
+                'delete_at' => $event->delete_at?->toIso8601String(), 'url' => route('events.portal', $event->public_slug),
+                'owner' => (string) $event->owner_id === (string) auth()->id(),
+            ], 'support' => false]);
     }
 
     public function support(Request $request, Event $event)

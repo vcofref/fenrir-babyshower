@@ -116,6 +116,8 @@ PHPUnit fija también variables `server` porque las variables Docker prevalecía
 
 ## Próximo trabajo
 
+Incremento F5 implementó reservas transaccionales, liberación, recepción agregada y catálogo del invitado con filtros/Mis regalos. Prueba básica aprobada. Continuar con ciclo de cierre durable y pendientes F2–F4, sin presentar los criterios de concurrencia/carga no ensayados como comprobados.
+
 Incremento F4: catálogo y almacenamiento privado de imágenes, con migración de gifts/reservations y controles de propietario. Se publicó con prueba básica y build; pendientes registrados en AVANCE_FASES.md. Siguiente implementación: reservas transaccionales, cierre y procesamiento durable.
 
 Incremento F3: interfaz de invitados, invitación por correo, reenvío/revocación y RSVP con control de cupos. Pendientes de notificaciones y portadas siguen registrados en AVANCE_FASES.md. Continuar de forma autónoma según la instrucción de completar el desarrollo, con pruebas básicas y commits a dev por fase.

@@ -7,6 +7,7 @@ use App\Http\Controllers\EventManagementController;
 use App\Http\Controllers\GiftController;
 use App\Http\Controllers\InvitationAccessController;
 use App\Http\Controllers\ParticipationController;
+use App\Http\Controllers\ReservationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -53,6 +54,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/events/{event}/gifts', [GiftController::class, 'save']);
         Route::post('/events/{event}/gifts/{gift}', [GiftController::class, 'save']);
         Route::get('/events/{event}/gifts/{gift}/image', [GiftController::class, 'image']);
+        Route::post('/events/{event}/gifts/{gift}/reserve', [ReservationController::class, 'save']);
+        Route::post('/events/{event}/gifts/{gift}/received', [ReservationController::class, 'received']);
         Route::get('/events/{event}/guests', [ParticipationController::class, 'index']);
         Route::post('/events/{event}/invitations', [ParticipationController::class, 'invite'])->middleware('throttle:challenge');
         Route::post('/events/{event}/invitations/{invitation}/resend', [ParticipationController::class, 'resend'])->middleware('throttle:challenge');
