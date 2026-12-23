@@ -108,6 +108,6 @@ class ParticipationController extends Controller
         $token = $service->createForEvent($event->fresh(), $r->user(), $email);
         Notification::route('mail', $email)->notify(new EventMessage('Tu nueva invitación privada', 'Este contacto necesita una nueva verificación. Las reservas anteriores no se transfieren.', route('invitation.portal', $token)));
 
-        return back()->with('status','Nuevo contacto invitado; acceso anterior revocado.');
+        return back()->with('status', 'Nuevo contacto invitado; acceso anterior revocado.');
     }
 }

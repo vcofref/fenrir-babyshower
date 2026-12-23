@@ -10,7 +10,8 @@ function Invoke-Compose {
 Invoke-Compose config --quiet
 Invoke-Compose exec -T app php scripts/check-environment.php $Environment
 Invoke-Compose exec -T app composer validate --strict
-Invoke-Compose exec -T app vendor/bin/pint --test
+$pintCachePath = '/tmp/project-pint-' + [guid]::NewGuid().ToString('N') + '.cache'
+Invoke-Compose exec -T app vendor/bin/pint --test --cache-file=$pintCachePath
 Invoke-Compose exec -T app php artisan test
 Invoke-Compose run --rm --no-deps node npm run build
 if ($Environment -ne 'main') {

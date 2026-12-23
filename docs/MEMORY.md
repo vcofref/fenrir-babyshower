@@ -58,6 +58,8 @@ main/qa exigen PR y checks foundation/promotion, rama actualizada y conversacion
 
 39 pruebas/419 aserciones aprobadas: 33 anteriores y seis nuevas básicas. Pint en 76 archivos, build Vite, HTTP, MongoDB/Redis y smoke de worker/correo correctos. Recorrido integrado comprobado: publicar, portada, invitación/OTP, RSVP, reservar, privacidad del organizador, purga de imágenes y dos notificaciones. No se enviaron correos reales.
 
+La integración detectó una caché de Pint que omitía una modificación de formato. Se corrigió el archivo y verify.ps1 usa una ruta de caché nueva por ejecución; la validación independiente de los 76 archivos aprobó. No atribuir aprobación remota a los commits intermedios fallidos.
+
 Arrancar: scripts/start.ps1 -Environment dev. Verificar: scripts/verify.ps1 -Environment dev. Pruebas usan babyshower_testing y correo fake/array, con guardia de nombre de base antes de limpiar. events:lifecycle permite ejecución manual; Scheduler/worker están reiniciados y ejecutando ProcessEvents. Evitar down -v: elimina datos locales.
 
 ## Bloqueos y próximos pasos
