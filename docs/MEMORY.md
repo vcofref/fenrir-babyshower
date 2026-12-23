@@ -116,6 +116,8 @@ PHPUnit fija también variables `server` porque las variables Docker prevalecía
 
 ## Próximo trabajo
 
+Incremento F6: comando events:lifecycle y scheduler, cierre/purga/outbox y agradecimiento posterior. Prueba básica aprobada. Revisar pendientes de notificaciones y administración en AVANCE_FASES.md antes de declarar cumplimiento integral. La autorización actual permite desarrollo continuo, no despliegue productivo con las dependencias vulnerables vigentes.
+
 Incremento F5 implementó reservas transaccionales, liberación, recepción agregada y catálogo del invitado con filtros/Mis regalos. Prueba básica aprobada. Continuar con ciclo de cierre durable y pendientes F2–F4, sin presentar los criterios de concurrencia/carga no ensayados como comprobados.
 
 Incremento F4: catálogo y almacenamiento privado de imágenes, con migración de gifts/reservations y controles de propietario. Se publicó con prueba básica y build; pendientes registrados en AVANCE_FASES.md. Siguiente implementación: reservas transaccionales, cierre y procesamiento durable.

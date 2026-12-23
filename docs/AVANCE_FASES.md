@@ -17,3 +17,7 @@ Fichas administrables con variantes, precio, prioridad, orden, estado e imagen p
 ## F5 — Reservas
 
 Reservas por cantidad absoluta con comparación del valor anterior, transacción MongoDB y serialización por documento de evento. Se valida disponibilidad y recepción agregada; solo se proyecta la reserva propia, nunca identidades ajenas. Filtros y Mis regalos incorporados. Prueba básica de saldo/rechazo/liberación aprobada (8 aserciones), Pint/build correctos. No se han ejecutado pruebas de carga/concurrencia múltiple; no se declara verificado ese criterio todavía.
+
+## F6 — Cierre
+
+Transición a grace_period, cierre con snapshot mínimo cifrado de destinatarios, purga recuperable de colecciones/imágenes y outbox con clave única. Agradecimiento solo después de verificar purga; cuentas globales conservadas. Cancelación no genera agradecimiento. Datos de entrega se eliminan a las 72 h; cierre técnico a los 7 días (valores iniciales documentados, sujetos a política final). Prueba básica aprobada (7 aserciones). Ante una entrega SMTP ambigua se registra uncertain, sin reenvío automático que pueda duplicar el correo. Pendientes: revisión administrativa de ese estado y formato final HTML/texto; no se garantiza exactamente una entrega externa.

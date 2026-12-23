@@ -2,8 +2,10 @@
 
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Services\EventLifecycleService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -22,3 +24,9 @@ Artisan::command('account:make-admin {email}', function () {
         'action' => 'account.admin.granted', 'reason' => 'Asignación explícita desde consola de confianza']);
     $this->info('Rol asignado; sesiones revocadas. Debe configurar MFA antes de acceder a administración.');
 })->purpose('Provision an administrator from an existing verified account; never enables MFA by itself');
+
+Artisan::command('events:lifecycle', function () {
+    app(EventLifecycleService::class)->run();
+    $this->info('Lifecycle processed.');
+});
+Schedule::command('events:lifecycle')->everyMinute()->withoutOverlapping(5)->onOneServer();

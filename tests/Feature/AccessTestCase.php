@@ -17,7 +17,7 @@ abstract class AccessTestCase extends TestCase
         parent::setUp();
         $this->assertSame('babyshower_testing', DB::connection()->getDatabaseName());
         $this->artisan('migrate', ['--force' => true])->assertExitCode(0);
-        foreach (['users', 'events', 'memberships', 'invitations', 'audit_logs', 'gifts', 'reservations'] as $collection) {
+        foreach (['users', 'events', 'memberships', 'invitations', 'audit_logs', 'gifts', 'reservations', 'notification_outbox', 'event_closures'] as $collection) {
             DB::table($collection)->delete();
         }
         Cache::flush();
