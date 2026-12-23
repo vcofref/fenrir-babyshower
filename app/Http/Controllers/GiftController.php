@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Event;
 use App\Models\Gift;
+use App\Models\Reservation;
 use App\Services\GiftLinkService;
 use App\Services\PrivateImageService;
 use Illuminate\Http\Request;
@@ -21,7 +22,7 @@ class GiftController extends Controller
         abort_unless(Gate::allows('view', $event) && (string) $event->owner_id === (string) $r->user()->id, 404);
 
         return Inertia::render('Events/Gifts', ['event' => ['id' => (string) $event->id, 'title' => $event->title],
-            'gifts' => Gift::where('event_id', (string) $event->id)->orderBy('position')->get()->map(fn ($g) => $g->only(['id', 'title', 'description', 'reference_url', 'requested_qty', 'reserved_qty']) + ['image' => $g->image_key ? '/events/'.$event->id.'/gifts/'.$g->id.'/image' : null])]);
+            'gifts' => Gift::where('event_id', (string) $event->id)->orderBy('position')->orderBy('created_at')->get()->map(fn ($g) => $g->only(['id', 'title', 'description', 'reference_url', 'requested_qty', 'reserved_qty', 'received_qty']) + ['image' => $g->image_key ? '/events/'.$event->id.'/gifts/'.$g->id.'/image' : null])->values()]);
     }
 
     public function preview(Request $request, Event $event, GiftLinkService $links)
@@ -79,7 +80,25 @@ class GiftController extends Controller
         $normalize = fn ($value) => Str::lower(preg_replace('/\s+/u', ' ', trim((string) $value)));
         $duplicate = Gift::where('event_id', (string) $event->id)->get()->filter(fn ($g) => $normalize($g->title) === $normalize($data['title']) && $normalize($g->variant) === $normalize($data['variant'] ?? ''))->count() > 1;
 
-        return back()->with('status', $duplicate ? 'Ficha guardada. Hay fichas con el mismo nombre y variante: revisa si debes consolidar sus cantidades.' : 'Ficha guardada. Las cantidades comprometidas se mantienen.');
+        return redirect('/events/'.$event->id.'/gifts')->with('status', $duplicate ? 'Regalo guardado. Hay regalos con el mismo nombre: revisa si debes consolidar sus cantidades.' : 'Regalo guardado. Ya está en tu lista.');
+    }
+
+    public function destroy(Request $request, Event $event, Gift $gift)
+    {
+        abort_unless(Gate::allows('view', $event) && (string) $event->owner_id === (string) $request->user()->id
+            && $gift->event_id === (string) $event->id && $event->starts_at->isFuture(), 404);
+        DB::connection('mongodb')->transaction(function () use ($event, $gift) {
+            abort_unless(Event::whereKey($event->id)->whereIn('status', ['draft', 'published'])->where('starts_at', '>', now())->increment('access_version'), 409);
+            $gift->refresh();
+            if ($gift->reserved_qty > 0 || $gift->received_qty > 0 || Reservation::where('event_id', (string) $event->id)->where('gift_id', (string) $gift->id)->where('quantity', '>', 0)->exists()) {
+                throw ValidationException::withMessages(['gift' => 'Este regalo tiene reservas o unidades recibidas. No podemos eliminar un compromiso de tus invitados.']);
+            }
+            Reservation::where('event_id', (string) $event->id)->where('gift_id', (string) $gift->id)->delete();
+            $gift->delete();
+            // Its private images remain inventoried for the event's scheduled purge.
+        }, 5);
+
+        return redirect('/events/'.$event->id.'/gifts')->with('status', 'Regalo eliminado de tu lista.');
     }
 
     public function image(Event $event, Gift $gift)

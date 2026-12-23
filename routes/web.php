@@ -62,6 +62,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/events/{event}/gift-preview', [GiftController::class, 'preview'])->middleware('throttle:challenge');
         Route::post('/events/{event}/gifts', [GiftController::class, 'save']);
         Route::post('/events/{event}/gifts/{gift}', [GiftController::class, 'save']);
+        Route::delete('/events/{event}/gifts/{gift}', [GiftController::class, 'destroy']);
         Route::get('/events/{event}/gifts/{gift}/image', [GiftController::class, 'image']);
         Route::post('/events/{event}/gifts/{gift}/reserve', [ReservationController::class, 'save']);
         Route::post('/events/{event}/gifts/{gift}/received', [ReservationController::class, 'received']);

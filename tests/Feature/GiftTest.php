@@ -11,6 +11,34 @@ use Illuminate\Support\Facades\Storage;
 
 class GiftTest extends AccessTestCase
 {
+    public function test_gift_list_refreshes_after_saving_and_deletion_protects_commitments(): void
+    {
+        Storage::fake('local');
+        $owner = User::factory()->create();
+        $event = $this->eventFor($owner);
+        $base = '/events/'.$event->id.'/gifts';
+        $this->signIn($owner)->from('/dashboard')->post($base, ['title' => 'Primer regalo', 'requested_qty' => 2,
+            'image' => UploadedFile::fake()->image('regalo.png', 20, 20)])->assertRedirect($base);
+        $first = Gift::firstOrFail();
+        $this->post($base, ['title' => 'Segundo regalo', 'requested_qty' => 3])->assertRedirect($base);
+        $second = Gift::where('title', 'Segundo regalo')->firstOrFail();
+        $this->get($base)->assertInertia(fn ($page) => $page->has('gifts', 2)->where('gifts.0.title', 'Primer regalo')->where('gifts.1.title', 'Segundo regalo'));
+        $otherEvent = $this->eventFor($owner);
+        $this->delete('/events/'.$otherEvent->id.'/gifts/'.$first->id)->assertNotFound();
+        $this->signIn(User::factory()->create())->delete($base.'/'.$first->id)->assertNotFound();
+        $this->signIn($owner);
+        $second->forceFill(['reserved_qty' => 1])->save();
+        $this->delete($base.'/'.$second->id)->assertSessionHasErrors('gift');
+        $this->assertNotNull($second->fresh());
+        $second->forceFill(['reserved_qty' => 0, 'received_qty' => 1])->save();
+        $this->delete($base.'/'.$second->id)->assertSessionHasErrors('gift');
+        $this->delete($base.'/'.$first->id)->assertRedirect($base);
+        $this->assertNull($first->fresh());
+        $this->get($base)->assertInertia(fn ($page) => $page->has('gifts', 1)->where('gifts.0.title', 'Segundo regalo'));
+        $this->get($base.'/'.$first->id.'/image')->assertNotFound();
+        $this->assertContains($first->image_key, $event->fresh()->asset_keys);
+    }
+
     private function links(): GiftLinkService
     {
         return new class extends GiftLinkService

@@ -75,3 +75,7 @@ Formulario y catálogo simplificados a nombre, descripción, cantidad e imagen. 
 Correos unificados con colores pastel, Ulfito adjunto inline, mensajes cálidos, CTA, enlace alternativo, OTP destacado y versión de texto simple. Incluye verificación, recuperación, invitación/código, recordatorios/actualizaciones y cierre. Conservados enlaces, vigencias y protección de datos; HTML escapado y enlaces íntegros en plain text.
 
 Tres pruebas básicas/51 aserciones aprobadas y Pint correcto. Seis muestras enviadas exclusivamente a Mailpit, disponibles en localhost:8025; script de previsualización con bloqueo fuera de dev/local/Mailpit. Worker y scheduler reiniciados. Memoria actualizada y publicación a dev.
+
+## Lista y eliminación de regalos — 23/12/2026
+
+Guardado con retorno explícito a la lista actualizada; limpieza del formulario, imagen y enlace y foco para el siguiente regalo. Botón Eliminar con confirmación; permisos y restricciones de reservas/recibidos verificados en transacción. Imágenes inaccesibles al eliminar la ficha e inventariadas para purga de evento. Siete pruebas básicas/114 aserciones, Pint y build aprobados. Memoria actualizada y publicación a dev.

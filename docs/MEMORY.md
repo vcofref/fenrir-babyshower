@@ -133,3 +133,11 @@ Validación básica: tres pruebas seleccionadas/51 aserciones (plantillas, recor
 ## Botones de cabecera — 23/12/2026
 
 Mis eventos tiene fondo salvia, icono de calendario y estado activo; Salir usa fondo durazno e icono de salida. Bordes redondeados, sombra suave, estados hover/pressed/foco y área táctil de 46 px. En cuentas, debajo de 420 px la navegación ocupa otra fila para evitar apretar marca/botones. Acceso de portada y login usa el mismo estilo. Logout conserva POST. Build Vite y diff --check aprobados; ajuste visual sin nuevas pruebas automatizadas ni inspección visual de navegador. Publicar dev.
+
+## Guardado y eliminación de regalos — 23/12/2026
+
+Guardado redirige explícitamente a /events/{id}/gifts para recibir la lista actualizada, independiente del Referer. Índice devuelve array consecutivo con values() y orden por posición/creación. GiftEditor restablece explícitamente defaults vacíos antes de reset(), limpia enlace, imagen/archivo, errores y edición; muestra confirmación y enfoca Nombre para continuar. No limpia el formulario cuando hay errores de validación. Evita mutaciones simultáneas durante guardado/importación/eliminación.
+
+Botón Eliminar regalo con confirmación, estado de procesamiento y explicación si no está permitido. DELETE del regalo exige dueño, evento correcto, acceso vigente e inicio futuro. Transacción serializada por evento, igual que reservas: rechaza reserved_qty>0, received_qty>0 o registros de reserva con cantidad positiva; limpia reservas cero y elimina la ficha. Imagen deja de ser accesible por su ruta privada, pero permanece inventariada en asset_keys para la purga programada, como las imágenes reemplazadas. No se borran compromisos silenciosamente.
+
+Validación básica: siete pruebas seleccionadas/114 aserciones (regalos, reservas y recorrido) y build Vite aprobados; Pint en tres PHP. Un caso nuevo cubre dos altas consecutivas/lista fresca, permisos/evento ajeno, reservas/recibidos protegidos y eliminación/refresco/inventario de imagen. No se hizo revisión visual automatizada del formulario en navegador. App permanece levantada; publicar a dev.
