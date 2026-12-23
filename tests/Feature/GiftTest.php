@@ -64,9 +64,11 @@ class GiftTest extends AccessTestCase
         Http::fake(['https://shop.test/product' => Http::response('', 429)]);
         $this->signIn($owner)->postJson('/events/'.$event->id.'/gift-preview', ['url' => 'https://shop.test/product'])
             ->assertOk()->assertJsonPath('image_data', null)->assertJsonPath('title', '');
-        $this->post('/events/'.$event->id.'/gifts', ['title' => 'Regalo sencillo', 'description' => 'Para el bebé', 'requested_qty' => 2])->assertRedirect();
+        $this->post('/events/'.$event->id.'/gifts', ['title' => 'Regalo sencillo', 'description' => 'Para el bebé', 'requested_qty' => 2, 'reference_url' => 'https://shop.test/product'])->assertRedirect();
         $gift = Gift::firstOrFail();
         $this->assertSame(2, $gift->requested_qty);
+        $this->assertSame('https://shop.test/product', $gift->reference_url);
+        $this->get('/events/'.$event->id)->assertInertia(fn ($page) => $page->where('gifts.0.reference_url', 'https://shop.test/product'));
         $this->post('/events/'.$event->id.'/gifts/'.$gift->id, ['title' => 'Regalo editado', 'description' => 'Con cariño', 'requested_qty' => 3])->assertRedirect();
         $this->assertSame(3, $gift->fresh()->requested_qty);
         $this->signIn(User::factory()->create())->postJson('/events/'.$event->id.'/gift-preview', ['url' => 'https://shop.test/product'])->assertNotFound();

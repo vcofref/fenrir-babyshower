@@ -21,7 +21,7 @@ class GiftController extends Controller
         abort_unless(Gate::allows('view', $event) && (string) $event->owner_id === (string) $r->user()->id, 404);
 
         return Inertia::render('Events/Gifts', ['event' => ['id' => (string) $event->id, 'title' => $event->title],
-            'gifts' => Gift::where('event_id', (string) $event->id)->orderBy('position')->get()->map(fn ($g) => $g->only(['id', 'title', 'description', 'requested_qty', 'reserved_qty']) + ['image' => $g->image_key ? '/events/'.$event->id.'/gifts/'.$g->id.'/image' : null])]);
+            'gifts' => Gift::where('event_id', (string) $event->id)->orderBy('position')->get()->map(fn ($g) => $g->only(['id', 'title', 'description', 'reference_url', 'requested_qty', 'reserved_qty']) + ['image' => $g->image_key ? '/events/'.$event->id.'/gifts/'.$g->id.'/image' : null])]);
     }
 
     public function preview(Request $request, Event $event, GiftLinkService $links)

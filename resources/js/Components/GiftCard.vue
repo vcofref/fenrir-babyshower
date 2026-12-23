@@ -8,6 +8,7 @@ const save=()=>{form.previous=props.gift.mine;form.post(`/events/${props.event.i
 <template><article class="gift-card">
     <div class="gift-visual"><img v-if="gift.image" :src="gift.image" :alt="gift.title" loading="lazy" /><span v-else class="gift-placeholder" aria-hidden="true">✧</span></div><div class="gift-body">
     <h3 class="font-semibold text-lg">{{gift.title}}</h3><p class="my-3 whitespace-pre-line">{{gift.description}}</p>
+    <a v-if="gift.reference_url && /^https?:\/\//i.test(gift.reference_url)" :href="gift.reference_url" target="_blank" rel="noopener noreferrer" class="underline inline-flex items-center min-h-11 mb-2">Ver referencia del regalo ↗</a>
     <div class="gift-progress" aria-hidden="true"><span :style="{width: `${gift.requested_qty ? Math.min(100, gift.reserved_qty / gift.requested_qty * 100) : 0}%`}" /></div><p>Cantidad: {{gift.requested_qty}} · Disponibles: {{gift.requested_qty-gift.reserved_qty}}</p>
     <p class="text-sm my-2">{{gift.reserved_qty===gift.requested_qty?'Totalmente reservado':gift.reserved_qty?'Parcialmente reservado':'Disponible'}}</p>
     <form v-if="!event.owner && event.status==='published' && new Date(event.starts_at)>new Date()" @submit.prevent="save" class="mt-3">
