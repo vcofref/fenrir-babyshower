@@ -32,14 +32,14 @@ class EventManagementController extends Controller
 
     public function create()
     {
-        return Inertia::render('Events/Edit', ['event' => null]);
+        return Inertia::render('Events/Edit', ['event' => null, 'defaultTimezone' => config('app.timezone')]);
     }
 
     public function edit(Request $request, Event $event)
     {
         $this->owner($request, $event);
 
-        return Inertia::render('Events/Edit', ['event' => $event->only(['id', 'title', 'description', 'timezone', 'location', 'instructions', 'capacity', 'allow_companions', 'status']) + [
+        return Inertia::render('Events/Edit', ['event' => $event->only(['id', 'title', 'baby_name', 'baby_sex', 'estimated_guests', 'description', 'timezone', 'location', 'instructions', 'capacity', 'allow_companions', 'status']) + [
             'local_start' => $event->starts_at->setTimezone($event->timezone)->format('Y-m-d\TH:i'), 'reminder_hours' => $event->reminder_hours ?? 24,
         ]]);
     }
@@ -101,9 +101,12 @@ class EventManagementController extends Controller
         $data = $request->validate(['title' => 'required|string|max:150', 'description' => 'nullable|string|max:3000',
             'timezone' => 'required|timezone', 'local_start' => 'required|date_format:Y-m-d\TH:i',
             'location' => 'required|string|max:500', 'instructions' => 'nullable|string|max:3000',
-            'capacity' => 'nullable|integer|min:1|max:10000', 'allow_companions' => 'required|boolean', 'reminder_hours' => 'nullable|integer|min:0|max:168']);
+            'capacity' => 'nullable|integer|min:1|max:10000', 'allow_companions' => 'required|boolean', 'reminder_hours' => 'nullable|integer|min:0|max:168',
+            'baby_name' => 'nullable|string|max:100', 'baby_sex' => 'nullable|in:boy,girl,surprise', 'estimated_guests' => 'nullable|integer|min:1|max:10000']);
         $start = CarbonImmutable::createFromFormat('!Y-m-d\TH:i', $data['local_start'], $data['timezone']);
-        abort_unless($start->isFuture() && $start->format('Y-m-d\TH:i') === $data['local_start'], 422);
+        if (! $start->isFuture() || $start->format('Y-m-d\TH:i') !== $data['local_start']) {
+            throw ValidationException::withMessages(['local_start' => 'Elige una fecha y hora futura que exista en tu zona horaria.']);
+        }
         unset($data['local_start']);
 
         return $data + ['starts_at' => $start->utc(), 'delete_at' => $start->addDays(10)->utc()];

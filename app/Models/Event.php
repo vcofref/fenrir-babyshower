@@ -10,7 +10,7 @@ class Event extends Model
 
     protected function casts(): array
     {
-        return ['starts_at' => 'datetime', 'delete_at' => 'datetime', 'capacity' => 'integer', 'expected_people' => 'integer', 'access_version' => 'integer', 'allow_companions' => 'boolean', 'reminder_hours' => 'integer'];
+        return ['starts_at' => 'datetime', 'delete_at' => 'datetime', 'capacity' => 'integer', 'estimated_guests' => 'integer', 'expected_people' => 'integer', 'access_version' => 'integer', 'allow_companions' => 'boolean', 'reminder_hours' => 'integer'];
     }
 
     public function isAccessible(): bool

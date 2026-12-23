@@ -14,6 +14,7 @@ const rsvp = useForm({status:props.rsvp?.status||'pending', companions:props.rsv
 <template>
     <AccountLayout :title="event.title" wide>
         <p v-if="support" role="status" class="mb-4 rounded-lg bg-[#F6D6CB] p-4">Acceso excepcional de soporte registrado.</p>
+        <div v-if="event.baby_name || event.baby_sex" class="event-baby-note"><span v-if="event.baby_name" class="soft-badge badge-sage">Esperando con amor a {{ event.baby_name }} ♡</span><span v-if="event.baby_sex" class="soft-badge">{{ {boy:'Un niñito en camino',girl:'Una niñita en camino',surprise:'Guardamos la sorpresa'}[event.baby_sex] }}</span></div>
         <p class="mb-4">{{ event.description }}</p>
         <img v-if="event.cover" :src="event.cover" alt="Portada del evento" class="event-cover w-full max-h-96 object-cover rounded-2xl mb-5" />
         <form v-if="event.owner" @submit.prevent="cover.post(`/events/${event.id}/cover`,{forceFormData:true})" class="mb-5"><label>Portada privada<input type="file" accept="image/jpeg,image/png,image/webp" required @change="cover.image=$event.target.files[0]" /></label><button :disabled="cover.processing" class="underline min-h-11">Guardar portada</button><p>{{cover.errors.image}}</p></form>

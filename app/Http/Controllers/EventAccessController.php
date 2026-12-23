@@ -35,7 +35,7 @@ class EventAccessController extends Controller
         return Inertia::render('Events/Private', ['gifts' => Gift::where('event_id', (string) $event->id)->orderBy('position')->get()->filter(fn ($g) => $g->active || $g->reserved_qty > 0)->map(fn ($g) => $g->only(['id', 'title', 'description', 'category', 'brand', 'variant', 'unit', 'requested_qty', 'reserved_qty', 'received_qty', 'reference_url', 'reference_price_clp', 'priority', 'notes']) + [
             'mine' => $own[(string) $g->id] ?? 0, 'image' => $g->image_key ? '/events/'.$event->id.'/gifts/'.$g->id.'/image' : null,
         ])->values(), 'rsvp' => $member ? ['status' => $member->rsvp_status ?? 'pending', 'companions' => $member->guest_count ?? 0] : null,
-            'event' => $event->only(['title', 'description', 'location', 'instructions', 'timezone', 'status', 'allow_companions']) + [
+            'event' => $event->only(['title', 'baby_name', 'baby_sex', 'description', 'location', 'instructions', 'timezone', 'status', 'allow_companions']) + [
                 'id' => (string) $event->id, 'cover' => $event->cover_key ? '/events/'.$event->id.'/cover' : null, 'starts_at' => $event->starts_at?->toIso8601String(),
                 'delete_at' => $event->delete_at?->toIso8601String(), 'url' => route('events.portal', $event->public_slug),
                 'owner' => (string) $event->owner_id === (string) auth()->id(),

@@ -57,3 +57,9 @@ Bienvenida por cinco tarjetas con avance lateral y regreso, siete vínculos fami
 Restauradas tildes, ñ, signos e iconos que se habían sustituido por ? en el registro y en textos del incremento anterior. Fuentes UTF-8 y contenido compilado servido verificados. Ulfito, rostro oficial, integrado en marca compartida, portada, bienvenida de registro y panel vacío; originales preservados y derivados ligeros responsivos generados mediante scripts/prepare-ulfito.php.
 
 Build, Pint y 13 pruebas/142 aserciones aprobados. Caso existente de datos familiares verificado con nombres españoles acentuados (17 aserciones). Páginas e imágenes HTTP 200, UTF-8 correcto. Navegador no disponible: revisión visual pendiente del usuario. Aplicación dev queda levantada y memoria actualizada.
+
+## Celebración por tarjetas — 23/12/2026
+
+Creación y edición con nueve tarjetas, Ulfito, lenguaje cercano, progreso y revisión antes de guardar. Nombre del bebé opcional, niño/niña/sorpresa, fecha/hora, lugar, estimación de personas, acompañantes, bienvenida, instrucciones y recordatorio opcional. Título propuesto editable; nuevo evento queda en borrador. Zona del navegador al crear y zona original al editar. Estimación independiente del cupo máximo, que solo se activa por elección expresa. Datos nuevos opcionales y compatibles con eventos anteriores.
+
+Pint y build correctos; tres pruebas básicas/64 aserciones aprobadas entre gestión y recorrido integrado. Texto compilado UTF-8 verificado por HTTP; Docker dev saludable. Sin revisión visual automatizada. Memoria actualizada y publicación únicamente en dev.

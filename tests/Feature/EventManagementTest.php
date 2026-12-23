@@ -9,6 +9,29 @@ use App\Services\InvitationService;
 
 class EventManagementTest extends AccessTestCase
 {
+    public function test_event_story_uses_selected_timezone_and_optional_estimate(): void
+    {
+        $this->signIn(User::factory()->create());
+        $data = ['title' => 'Baby shower de Emilia', 'baby_name' => 'Emilia Muñoz', 'baby_sex' => 'girl',
+            'local_start' => now()->addDays(8)->format('Y-m-d').'T12:00', 'timezone' => 'Europe/Madrid',
+            'location' => 'Casa de la abuelita, Ñuñoa', 'estimated_guests' => 25, 'capacity' => null,
+            'description' => '¡Te esperamos con cariño!', 'instructions' => 'Avísanos al llegar.',
+            'allow_companions' => true, 'reminder_hours' => 0];
+        $this->post('/events', [...$data, 'baby_sex' => 'invalid'])->assertSessionHasErrors('baby_sex');
+        $this->post('/events', [...$data, 'timezone' => 'unknown'])->assertSessionHasErrors('timezone');
+        $this->post('/events', [...$data, 'local_start' => now()->subDay()->format('Y-m-d\TH:i')])->assertSessionHasErrors('local_start');
+        $this->post('/events', $data)->assertRedirect();
+        $event = Event::firstOrFail();
+        $this->assertSame('Emilia Muñoz', $event->baby_name);
+        $this->assertSame('girl', $event->baby_sex);
+        $this->assertSame(25, $event->estimated_guests);
+        $this->assertNull($event->capacity);
+        $this->assertSame(0, $event->reminder_hours);
+        $this->assertSame('12:00', $event->starts_at->setTimezone('Europe/Madrid')->format('H:i'));
+        $this->get('/events/'.$event->id.'/edit')->assertOk()->assertInertia(fn ($page) => $page
+            ->where('event.baby_name', 'Emilia Muñoz')->where('event.estimated_guests', 25));
+    }
+
     public function test_owner_can_create_publish_and_cancel_with_local_retention(): void
     {
         $owner = User::factory()->create();

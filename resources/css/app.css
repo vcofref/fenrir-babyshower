@@ -137,6 +137,17 @@
 
 /* Registration: a quiet, one-card-at-a-time welcome. */
 @layer components {
+    .event-review { display: grid; gap: 10px; }
+    .event-review>div { position: relative; padding: 16px 80px 16px 17px; background: #f8f7f2; border: 1px solid #e9e7dc; border-radius: 14px; }
+    .event-review dt { color: #697465; font-size: 11px; margin-bottom: 5px; }
+    .event-review dd { font-size: 13px; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+    .event-review button { position: absolute; right: 12px; top: 14px; font-size: 11px; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+    .event-journey .journey-fields select { display: block; width: 100%; margin-top: 7px; }
+    .event-journey .journey-fields textarea { display: block; width: 100%; margin-top: 7px; min-height: 160px; }
+    .event-journey input[type=datetime-local] { min-width: 0; }
+    .event-baby-note { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+}
+@layer components {
     .registration-journey { display: grid; grid-template-columns: .8fr 1.2fr; gap: 40px; align-items: start; }
     .journey-intro { background: linear-gradient(145deg, #f3e6df, #eee8f2 70%, #e8eee1); border-radius: 24px; padding: 30px; }
     .journey-sticker { display: grid; place-items: center; width: 65px; height: 65px; border: 1px solid #fff9; background: #fff5; border-radius: 50%; color: #99766c; font: 48px Georgia, serif; margin-bottom: 24px; }
