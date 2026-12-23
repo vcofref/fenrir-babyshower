@@ -116,6 +116,8 @@ PHPUnit fija también variables `server` porque las variables Docker prevalecía
 
 ## Próximo trabajo
 
+Incremento F3: interfaz de invitados, invitación por correo, reenvío/revocación y RSVP con control de cupos. Pendientes de notificaciones y portadas siguen registrados en AVANCE_FASES.md. Continuar de forma autónoma según la instrucción de completar el desarrollo, con pruebas básicas y commits a dev por fase.
+
 Nueva instrucción del usuario: avanzar todas las fases de forma continua; realizar pruebas básicas al finalizar cada fase, actualizar memoria y publicar en dev. No se autorizó promoción a qa/main. F2 incorporó CRUD/publicación/cancelación y fechas/retención, con prueba básica y build aprobados. Ver AVANCE_FASES.md para alcance y pendientes; no confundir incrementos con cumplimiento completo.
 
 Continuar por F2: CRUD/publicación/cancelación/reprogramación de eventos sobre la colección mínima de F1, zonas horarias, retención y portada privada. Después F3 invitaciones/RSVP, F4 regalos, F5 reservas, F6 ciclo de vida y F7 paneles/QA/piloto. F8 monetización queda fuera del MVP. F2/F6 deben respetar la serialización de acceso mediante el documento/versionado del evento usada por invitaciones.

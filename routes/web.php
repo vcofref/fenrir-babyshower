@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\MfaController;
 use App\Http\Controllers\EventAccessController;
 use App\Http\Controllers\EventManagementController;
 use App\Http\Controllers\InvitationAccessController;
+use App\Http\Controllers\ParticipationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -47,6 +48,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/account/mfa/recovery-codes', [MfaController::class, 'regenerate'])->middleware('throttle:challenge');
         Route::post('/account/sessions/revoke', [AccountController::class, 'revokeSessions'])->middleware('throttle:challenge');
         Route::get('/events/{event}', [EventAccessController::class, 'show'])->name('events.show');
+        Route::get('/events/{event}/guests', [ParticipationController::class, 'index']);
+        Route::post('/events/{event}/invitations', [ParticipationController::class, 'invite'])->middleware('throttle:challenge');
+        Route::post('/events/{event}/invitations/{invitation}/resend', [ParticipationController::class, 'resend'])->middleware('throttle:challenge');
+        Route::post('/events/{event}/invitations/{invitation}/revoke', [ParticipationController::class, 'revoke']);
+        Route::post('/events/{event}/rsvp', [ParticipationController::class, 'rsvp']);
         Route::post('/invitations/{token}/challenge', [InvitationAccessController::class, 'issue'])->middleware('throttle:challenge');
         Route::post('/invitations/{token}/verify', [InvitationAccessController::class, 'verify'])->middleware('throttle:challenge');
         Route::middleware('admin.mfa')->group(function () {
