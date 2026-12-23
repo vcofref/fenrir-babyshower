@@ -1,6 +1,6 @@
 # Fenrir Baby Shower
 
-Webapp Laravel 11 / PHP 8.3 / Vue 3 / Inertia / MongoDB para organizar eventos privados. Estado: fundación técnica; los flujos funcionales están descritos en el [plan de trabajo](docs/PLAN_DE_TRABAJO.md) y aún deben implementarse.
+Webapp Laravel 11 / PHP 8.3 / Vue 3 / Inertia / MongoDB para organizar eventos privados. Estado en dev: fundación y F1 (cuentas, verificación, sesiones, MFA y autorización por evento) implementadas. CRUD de eventos y gestión organizadora siguen en las siguientes fases del [plan](docs/PLAN_DE_TRABAJO.md).
 
 ## Arranque con Docker (Windows / PowerShell)
 
@@ -40,7 +40,7 @@ Las plantillas `environments/*.env.example` no contienen credenciales. Los archi
 
 Los volúmenes de MongoDB, Redis, vendor, node_modules y storage se separan por entorno; MongoDB y Redis no publican puertos al host. El disco Laravel `local` es privado. No ejecutar `storage:link` para imágenes de eventos.
 
-Los perfiles locales comparten código/`public/build` del checkout. Para versiones diferentes simultáneas, usar clones/worktrees separados y puertos únicos. `bootstrap/cache` tiene un volumen por entorno y PHP usa etiquetas dev/qa/main separadas.
+`bootstrap/cache` tiene un volumen por entorno y PHP usa etiquetas dev/qa/main separadas. Para versiones diferentes simultáneas, usar clones/worktrees separados. Desde F1, QA/main se ejecutan desde worktrees de sus refs publicados, sin compartir código ni assets con dev. Ver [operación de worktrees](docs/ENTORNOS_Y_PROMOCION.md).
 
 ## Comandos habituales
 
@@ -62,13 +62,19 @@ Validación completa reproducible: `powershell -ExecutionPolicy Bypass -File scr
 
 `down` conserva volúmenes. No añadir `-v` salvo que se busque eliminar explícitamente los datos locales. Después de editar variables, recrear servicios con `up -d --force-recreate`. Después de cambiar clases de jobs, reiniciar worker/scheduler.
 
-Las pruebas se aíslan en `babyshower_testing`; comprueban HTTP/Inertia, conexión Redis y commit/rollback real MongoDB. El smoke procesa un trabajo por el worker real y envía solo a Mailpit en local/qa. Las pruebas del dominio y de concurrencia se agregarán con cada fase. `/up` es salud de Laravel; no reemplaza supervisar sus dependencias. Las migraciones actuales crean users y su índice de email; no hay seeders de eventos implementados.
+Las pruebas se aíslan en `babyshower_testing`; comprueban cuentas, verificación, sesiones, MFA, invitaciones y aislamiento, además de HTTP/Inertia, Redis y commit/rollback MongoDB. El smoke procesa un trabajo por el worker real y envía solo a Mailpit en local/qa. `/up` es salud de Laravel; no reemplaza supervisar dependencias. Las migraciones crean users, events, memberships, invitations y audit_logs con índices. No hay seeders de eventos; el seeder de cuenta sintética solo se permite en local/testing.
+
+## Cuentas y acceso (F1)
+
+Registro en `/register`, login en `/login`, verificación por correo y recuperación en `/forgot-password`. El correo local se captura en Mailpit; no se envía a destinatarios reales. La página `/account/security` permite configurar MFA y revocar todas las sesiones. No hay credenciales predeterminadas de administrador; el aprovisionamiento se hace por consola sobre una cuenta ya verificada, según [la guía F1](docs/F1_ACCESO_Y_VALIDACION.md).
+
+Las invitaciones tienen un servicio de emisión/verificación/revocación y un portal protegido. Su interfaz de creación por el organizador llegará en F3, junto con RSVP; el CRUD del evento llega en F2. No se deben crear eventos reales de prueba manualmente ni habilitar correo real para validar estos flujos.
 
 ## Git y entornos
 
 Repositorio: https://github.com/vcofref/fenrir-babyshower
 
-`feature/* -> dev -> qa -> main`, mediante pull requests. La creación de una rama no despliega servicios ni modifica automáticamente secretos. Los entornos se seleccionan mediante `--env-file`. main/qa están protegidas con PR y checks `foundation`/`promotion`, sin force-push ni borrado; las reglas incluyen al administrador. GitHub Environments dev/qa/main están asociados a sus ramas, sin secretos productivos.
+`feature/* -> dev -> qa -> main`, mediante pull requests. Al terminar cada etapa se revisa, valida y publica en dev; las promociones a qa/main requieren una solicitud del usuario. La creación de una rama no despliega servicios ni modifica automáticamente secretos. Los entornos se seleccionan mediante `--env-file`. main/qa están protegidas con PR y checks `foundation`/`promotion`, sin force-push ni borrado; las reglas incluyen al administrador. GitHub Environments dev/qa/main están asociados a sus ramas, sin secretos productivos.
 
 El workflow Foundation CI verifica infraestructura Docker, pruebas, build y promociones. La auditoría Composer se publica con advertencia explícita por la excepción existente de Laravel 11 y no aprueba producción. Ver [procedimiento de promoción](docs/ENTORNOS_Y_PROMOCION.md). Para verificar configuración remota: `python scripts/github-governance.py`; `--apply` aplica la política versionada con la autenticación existente del gestor de credenciales Git. Python solo es necesario para esta herramienta administrativa, no para ejecutar la aplicación.
 
@@ -76,7 +82,7 @@ El workflow Foundation CI verifica infraestructura Docker, pruebas, build y prom
 
 Se mantuvo Laravel 11 según el contexto solicitado. Composer resolvió Laravel 11.57.2, MongoDB Laravel 5.8.2 e Inertia Laravel 2.0.28; ambos lockfiles se versionan. La primera resolución requirió `composer update -W --no-blocking` por avisos de seguridad del stack obligatorio. La excepción fue solo para ese comando; no hay desactivación global ni lista silenciosa de avisos ignorados. `composer install` reproduce el lockfile.
 
-La auditoría inicial detectó 44 avisos en dos paquetes (Laravel y su integración MongoDB): ver [reporte](docs/dependency-audit.json). `composer audit` devuelve error mientras existan estos avisos; no debe presentarse como aprobado. npm audit no detectó vulnerabilidades en la instalación inicial. Se requiere revisar/actualizar el stack antes de producción real.
+La auditoría F1 registra 46 avisos en tres paquetes (Laravel, MongoDB Laravel y Fortify): ver [reporte](docs/dependency-audit.json). La instalación de Fortify requirió de nuevo una excepción `--no-blocking` de comando para mantener el stack; sus rutas automáticas no están habilitadas. `composer audit` devuelve error mientras existan estos avisos; no debe presentarse como aprobado. npm audit no detectó vulnerabilidades en la instalación inicial. Se requiere revisar/actualizar el stack antes de producción real.
 
 `main` es una simulación local con Mailpit y servicios internos sin autenticación, no una instalación productiva. El paso a Internet requiere TLS, dominios, secretos externos, autenticación de bases, imágenes de aplicación inmutables, backups/restore, proveedor transaccional, controles operativos y validación funcional/privacidad. No publicar este Compose directamente.
 
@@ -87,3 +93,4 @@ La auditoría inicial detectó 44 avisos en dos paquetes (Laravel y su integraci
 - [Validación de la primera instancia](docs/VALIDACION_INICIAL.md)
 - [Entornos y promoción](docs/ENTORNOS_Y_PROMOCION.md)
 - [Memoria del proyecto](docs/MEMORY.md)
+- [F1: acceso y validación](docs/F1_ACCESO_Y_VALIDACION.md)

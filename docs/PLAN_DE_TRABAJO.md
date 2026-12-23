@@ -47,14 +47,16 @@ Las funciones indicadas son contratos de servicio propuestos; sus nombres finale
 
 ### F1. Acceso, cuentas y autorización (RF-01 y RF-06)
 
+**Estado: completado en dev.** Implementación, límites y evidencia en [F1_ACCESO_Y_VALIDACION.md](F1_ACCESO_Y_VALIDACION.md). La creación/edición de eventos y la interfaz organizadora de invitaciones siguen en F2/F3. RF-06 sobre reservas se completará con F5.
+
 Dependencia: F0. Estimación: 5–7 jornadas.
 
-1. Definir usuario con correo normalizado único, estado, verificación y rol global; adaptar factory y pruebas a MongoDB. La migración inicial usa `email` por compatibilidad con la factory base; agregar `normalized_email` y su índice al implementar el registro.
-2. Implementar registro de organizador/invitado con nombre, correo y contraseña; verificación, recuperación, login/logout y expiración/revocación de sesiones.
-3. `InvitationService::issueChallenge`, `verifyChallenge`, `resendChallenge`, `revoke`: contacto autorizado, código de un uso, vencimiento, intentos y reenvíos limitados; no registrar códigos ni tokens.
-4. Modelar membresía por evento y separar rol global de relaciones locales. Crear Policies/middleware que comprueben actor, evento, membresía y expiración en cada solicitud.
-5. MFA del administrador, registro de accesos excepcionales con motivo; respuestas de acceso sin enumerar correos.
-6. Pantallas Vue de registro, acceso, verificación y recuperación con mensajes y estados accesibles.
+- [x] Usuario con correo normalizado único, estado, verificación y rol global; factory y pruebas sobre MongoDB; migración de normalización e índices.
+- [x] Registro, verificación, recuperación, login/logout y expiración/revocación de sesiones.
+- [x] `InvitationService::issueChallenge`, `verifyChallenge`, `resendChallenge`, `revoke`: contacto autorizado, código de un uso, vencimiento, intentos y reenvíos limitados.
+- [x] Membresía por evento, Policy y middleware con actor, estado, membresía y expiración; sin rol global derivado de invitación.
+- [x] MFA administrativo, soporte excepcional con motivo/auditoría y errores sin enumeración de cuentas.
+- [x] Pantallas Vue de registro, acceso, verificación, recuperación, seguridad/MFA y portal privado.
 
 Entrega: cuenta verificada y acceso privado por membresía; sin exposición de metadatos del evento a visitas anónimas.
 
@@ -64,7 +66,7 @@ Aceptación: CA-01, CA-02, CA-03, CA-20; verificar revocación y límites de int
 
 Dependencia: F1. Estimación: 4–6 jornadas.
 
-1. Crear colección `events`, índices de propietario/estado, slug opaco único y estado/delete_at.
+1. Extender la colección `events` mínima de F1 con el modelo completo y validaciones; conservar índices de propietario, slug opaco único y estado/delete_at.
 2. `EventService::create`, `update`, `publish`, `cancel`, `reschedule`; campos, validaciones y transiciones de estado explícitas.
 3. Guardar instante UTC y zona IANA, por defecto America/Santiago; mostrar español de Chile.
 4. Calcular `delete_at` como fecha/hora local +10 días calendario; mostrar vencimiento desde publicación. Impedir mover la fecha de eventos ya celebrados.
@@ -79,7 +81,7 @@ Aceptación: CA-01, CA-03, CA-12; pruebas de cambios de horario estacional y fec
 
 Dependencia: F1–F2. Estimación: 5–7 jornadas.
 
-1. Colecciones `invitations`/`memberships`, índices únicos evento-contacto y evento-usuario.
+1. Extender las colecciones `invitations`/`memberships` de F1 para gestión organizadora/RSVP; conservar índices únicos evento-contacto y evento-usuario.
 2. `InvitationService::create`, `resend`, `changeContact`, `revoke`, `accept`; nueva verificación al cambiar contacto.
 3. Enviar invitación individual por correo; generar enlace para compartir que no sustituya la verificación.
 4. `RsvpService::confirm`, `decline`, `updateCompanions`; estados independientes de reservas, límite de acompañantes y control concurrente de cupos.

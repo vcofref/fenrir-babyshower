@@ -4,12 +4,17 @@
 
 Este archivo resume el contexto y las decisiones para retomar el trabajo. No reemplaza los requisitos ni acredita el estado actual de servicios externos: verificar Git y Docker al iniciar una nueva sesión. Actualizarlo cuando cambien decisiones, alcance o avances relevantes; nunca guardar secretos o datos de participantes aquí.
 
+## Acuerdo de trabajo
+
+Al terminar cada etapa, revisar cambios, validar los flujos y pruebas relevantes, corregir fallos, actualizar documentación/memoria y publicar commits en **dev**. Promocionar a qa/main únicamente cuando el usuario lo solicite. Esta instrucción posterior reemplaza cualquier interpretación de promoción automática al cerrar una fase.
+
 ## Documentos de referencia
 
 - [Contexto funcional y técnico](CONTEXTO_PROYECTO_BABY_SHOWER.md): fuente de requisitos RF-01 a RF-09 y casos de aceptación CA-01 a CA-20.
 - [Plan de trabajo](PLAN_DE_TRABAJO.md): diagnóstico de la base, funciones propuestas, fases, dependencias, estimaciones y criterios de entrega.
 - [Validación inicial](VALIDACION_INICIAL.md): comprobaciones efectivamente realizadas durante la preparación de infraestructura.
 - [Entornos y promoción](ENTORNOS_Y_PROMOCION.md): operación, reglas de ramas, CI y hotfix.
+- [Entrega F1](F1_ACCESO_Y_VALIDACION.md): cuentas, sesiones, verificación, invitaciones, MFA y validación.
 - [README](../README.md): instalación y operación local.
 - [Auditoría inicial de dependencias](dependency-audit.json): resultado histórico, no sustituye una auditoría nueva.
 
@@ -54,7 +59,9 @@ Se recibió un esqueleto Laravel sin Git, Docker, Vue/Inertia ni dominio funcion
 
 Versiones registradas en la validación: Laravel 11.57.2, PHP del contenedor 8.3.38, MongoDB Laravel 5.8.2 e Inertia Laravel 2.0.28. Consultar los lockfiles para versiones exactas de dependencias.
 
-No están implementados los flujos funcionales de registro/verificación, eventos, invitaciones, RSVP, regalos, reservas, paneles de negocio, purga o agradecimientos. El scheduler está activo como infraestructura, pero aún no tiene tareas de cierre del dominio.
+F1 está implementada en dev: registro y correo normalizado, verificación firmada, recuperación con broker/cache Redis, login/logout, revocación/versionado de sesiones, MFA Fortify, membresías, acceso privado por Policy e invitación con OTP de un uso. Soporte administrativo requiere MFA, motivo y auditoría. No hay administrador por defecto; `account:make-admin` exige una cuenta verificada y obliga a enrolar MFA antes de administrar.
+
+F1 incluye modelos/colecciones mínimos de eventos e invitaciones para probar acceso. No están implementados el CRUD de eventos (F2), la interfaz de invitaciones/RSVP (F3), regalos, reservas, paneles completos, purga ni agradecimientos. El scheduler todavía no tiene tareas de cierre del dominio.
 
 ## Repositorio y entornos
 
@@ -72,7 +79,7 @@ Flujo acordado: `feature/* → dev → qa → main`. CI exige qa/hotfix/* hacia 
 
 `DEPLOY_ENV` identifica dev/qa/main. Cada proyecto Compose tiene volúmenes, base, prefijos Redis, cookie y APP_KEY independientes; qa/main desactivan debug. Seleccionar entorno explícitamente con `--env-file`: cambiar de rama no cambia el entorno de un contenedor.
 
-Las tres pilas se levantaron y verificaron. Tienen etiquetas PHP y volúmenes bootstrap/cache separados. Comparten checkout y assets compilados: para versiones distintas simultáneas usar clones/worktrees separados.
+Las tres pilas tienen etiquetas PHP y volúmenes bootstrap/cache separados. Desde F1, QA/main usan worktrees detached en el directorio hermano `../BabyShower-environments/qa` y `../BabyShower-environments/main`, fijados en sus versiones publicadas de F0. Se conservaron sus archivos privados, claves y volúmenes; no comparten ya código/assets con dev. No promover ni cambiar esos refs sin petición del usuario.
 
 `main` es una simulación local, con Mailpit y servicios internos sin autenticación; no equivale a una instalación productiva en Internet. MongoDB/Redis no publican puertos al host y el acceso web está limitado a loopback.
 
@@ -94,11 +101,13 @@ El script de arranque acepta también qa/main. `mongo-init` terminado con códig
 
 Validación al cerrar F0: 4 pruebas aprobadas y 19 aserciones por perfil; Pint aprobado en 29 archivos; build reproducible en tres perfiles; `/` y `/up` respondieron 200 en todos. Se comprobó commit/rollback MongoDB, Redis, procesamiento por worker y correo capturado en Mailpit (dev/qa). El verificador de entorno comprueba 10 condiciones por perfil. No constituye validación de los RF completos.
 
+F1: 32 pruebas/350 aserciones sobre MongoDB real, Pint en 53 archivos y build correcto. Navegador: login/dashboard/seguridad/logout con fixture sintético, responsive 320/375 px y sin errores de consola; fixture eliminado. Worker: tres notificaciones nuevas procesadas y capturadas en Mailpit. Ver el informe F1 y el resultado reproducible de `scripts/verify.ps1` para la entrega actual.
+
 PHPUnit fija también variables `server` porque las variables Docker prevalecían sobre variables simples de pruebas. La base de pruebas es `babyshower_testing`, con transportes aislados. La prueba de transacción comprueba el nombre antes de escribir y elimina solo su colección sintética.
 
 ## Riesgos y decisiones pendientes
 
-- Auditoría inicial Composer: 44 avisos en Laravel y MongoDB Laravel; no aprobada. Se resolvieron dependencias con `--no-blocking` únicamente en el comando inicial para conservar el stack exigido, sin desactivar auditorías globalmente. Revisar y actualizar antes de producción con datos reales. Auditoría npm inicial: 0 vulnerabilidades.
+- Auditoría Composer F1: 46 avisos en Laravel (35), MongoDB Laravel (9) y Fortify (2); no aprobada. Fortify 1.42.0 se resolvió con una excepción de comando `--no-blocking`, sin desactivar auditorías globalmente. Sus rutas automáticas están desactivadas; se usan componentes MFA con controladores propios. Revisar y actualizar el stack antes de producción con datos reales. Auditoría npm inicial: 0 vulnerabilidades.
 - Definir política de borrado y notificación al cancelar anticipadamente, y efecto de revocación sobre reservas existentes.
 - Validar bloqueo de RSVP/reservas en grace period y retención propuesta de outbox de 72 horas.
 - Definir retención de auditorías/backups, límites de archivos, acompañantes/cupos y recordatorios.
@@ -107,6 +116,6 @@ PHPUnit fija también variables `server` porque las variables Docker prevalecía
 
 ## Próximo trabajo
 
-Continuar por F1 del plan: cuentas, verificación, recuperación, membresías, autorización por evento y MFA administrativo. Después F2 eventos, F3 invitaciones/RSVP, F4 regalos, F5 reservas, F6 ciclo de vida y F7 paneles/QA/piloto. F8 monetización queda fuera del MVP.
+Continuar por F2: CRUD/publicación/cancelación/reprogramación de eventos sobre la colección mínima de F1, zonas horarias, retención y portada privada. Después F3 invitaciones/RSVP, F4 regalos, F5 reservas, F6 ciclo de vida y F7 paneles/QA/piloto. F8 monetización queda fuera del MVP. F2/F6 deben respetar la serialización de acceso mediante el documento/versionado del evento usada por invitaciones.
 
 En cada incremento, implementar reglas y autorización en backend, pruebas relevantes, índices/migraciones y documentación. Usar datos sintéticos y correo fake/Mailpit; nunca probar purgas con datos reales ni registrar secretos. No marcar requisitos completos solo por disponer de una pantalla.

@@ -14,7 +14,19 @@ Los archivos efectivos `environments/*.env` son privados y parten de plantillas 
 
 Cada perfil tiene red y volúmenes propios: MongoDB, Redis, vendor, node_modules, storage y bootstrap_cache. PHP se etiqueta `babyshower-php:dev`, `:qa` o `:main`. Web, app, MongoDB, Redis, worker, scheduler y Mailpit tienen controles de salud; el inicializador de replica set termina con código 0.
 
-El checkout y `public/build` siguen compartidos entre perfiles locales. Para ejecutar revisiones distintas simultáneamente se requieren clones/worktrees separados. El aislamiento de datos no equivale a aislamiento de código.
+Desde F1, QA/main se ejecutan desde worktrees separados para conservar sus versiones publicadas de F0 mientras dev avanza. El aislamiento de datos no equivale a aislamiento de código: ejecutar todos los perfiles desde el mismo checkout haría que los cambios de dev afectasen también a QA/main.
+
+Preparación inicial desde la raíz del repositorio, solo si esos worktrees todavía no existen:
+
+```powershell
+git fetch origin
+git worktree add --detach ../BabyShower-environments/qa origin/qa
+git worktree add --detach ../BabyShower-environments/main origin/main
+```
+
+Copiar una sola vez los archivos privados `environments/qa.env` y `environments/main.env` a sus rutas homónimas dentro de cada worktree, conservando claves/puertos. Ejecutar `scripts/start.ps1 -Environment qa` desde el worktree QA y el equivalente main desde el suyo. Sus nombres de proyecto Compose reutilizan los volúmenes existentes. Verificar `docker inspect` para comprobar que `/var/www/html` apunta al worktree correcto.
+
+Para actualizar un entorno después de una promoción autorizada, comprobar que su worktree esté limpio, hacer fetch y `git -C ../BabyShower-environments/qa switch --detach origin/qa`, y arrancar desde ese worktree. No cambiar refs ni promover F1 sin petición del usuario. No usar reset/limpieza destructivos para descartar cambios locales.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/start.ps1 -Environment dev

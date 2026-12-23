@@ -1,8 +1,54 @@
 <?php
 
+use App\Http\Controllers\Auth\AccountController;
+use App\Http\Controllers\Auth\MfaController;
+use App\Http\Controllers\EventAccessController;
+use App\Http\Controllers\InvitationAccessController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', function () {
     return Inertia::render('Welcome');
 });
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', fn () => Inertia::render('Auth/AccountForm', ['mode' => 'login']))->name('login');
+    Route::post('/login', [AccountController::class, 'login'])->middleware('throttle:account')->name('login.store');
+    Route::get('/register', fn () => Inertia::render('Auth/AccountForm', ['mode' => 'register']))->name('register');
+    Route::post('/register', [AccountController::class, 'register'])->middleware('throttle:account')->name('register.store');
+    Route::get('/forgot-password', fn () => Inertia::render('Auth/AccountForm', ['mode' => 'forgot']))->name('password.request');
+    Route::post('/forgot-password', [AccountController::class, 'forgot'])->middleware('throttle:account')->name('password.email');
+    Route::get('/reset-password/{token}', fn (Request $request, string $token) => Inertia::render('Auth/AccountForm', [
+        'mode' => 'reset', 'token' => $token, 'email' => is_string($request->query('email')) ? $request->query('email') : '',
+    ]))->name('password.reset');
+    Route::post('/reset-password', [AccountController::class, 'reset'])->middleware('throttle:account')->name('password.update');
+    Route::get('/two-factor-challenge', [MfaController::class, 'challenge'])->name('mfa.challenge');
+    Route::post('/two-factor-challenge', [MfaController::class, 'verify'])->middleware('throttle:challenge');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AccountController::class, 'logout'])->name('logout');
+    Route::get('/verify-email', fn () => Inertia::render('Auth/VerifyEmail'))->name('verification.notice');
+    Route::post('/email/verification-notification', [AccountController::class, 'resendVerification'])->middleware('throttle:challenge');
+    Route::get('/verify-email/{id}/{hash}', [AccountController::class, 'verify'])->middleware(['signed', 'throttle:challenge'])->name('verification.verify');
+    Route::middleware('verified')->group(function () {
+        Route::get('/dashboard', fn () => Inertia::render('Account/Dashboard'))->name('dashboard');
+        Route::get('/account/security', [MfaController::class, 'security'])->name('security');
+        Route::post('/account/mfa', [MfaController::class, 'enable'])->middleware('throttle:challenge');
+        Route::post('/account/mfa/confirm', [MfaController::class, 'confirm'])->middleware('throttle:challenge');
+        Route::post('/account/mfa/recovery-codes', [MfaController::class, 'regenerate'])->middleware('throttle:challenge');
+        Route::post('/account/sessions/revoke', [AccountController::class, 'revokeSessions'])->middleware('throttle:challenge');
+        Route::get('/events/{event}', [EventAccessController::class, 'show'])->name('events.show');
+        Route::post('/invitations/{token}/challenge', [InvitationAccessController::class, 'issue'])->middleware('throttle:challenge');
+        Route::post('/invitations/{token}/verify', [InvitationAccessController::class, 'verify'])->middleware('throttle:challenge');
+        Route::middleware('admin.mfa')->group(function () {
+            Route::get('/admin', fn () => Inertia::render('Account/Admin'))->name('admin');
+            Route::post('/admin/support/events/{event}', [EventAccessController::class, 'support'])->middleware('throttle:challenge');
+        });
+    });
+});
+
+Route::get('/e/{slug}', [EventAccessController::class, 'portal'])->name('events.portal');
+Route::get('/invitations/{token}', [InvitationAccessController::class, 'portal'])
+    ->where('token', '[A-Za-z0-9]{64}')->name('invitation.portal');

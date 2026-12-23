@@ -1,5 +1,39 @@
 {
   "advisories": {
+    "laravel/fortify": [
+      {
+        "advisoryId": "PKSA-z1cq-bhzt-f8td",
+        "packageName": "laravel/fortify",
+        "affectedVersions": "<1.45.0",
+        "title": "Fortify login throttle bypass using characters ignored by the database collation",
+        "cve": null,
+        "link": "https://github.com/laravel/fortify/security/advisories/GHSA-j2hx-42rj-gx4f",
+        "reportedAt": "2026-12-09T10:20:46+00:00",
+        "sources": [
+          {
+            "name": "GitHubRepository",
+            "remoteId": "GHSA-j2hx-42rj-gx4f"
+          }
+        ],
+        "severity": "low"
+      },
+      {
+        "advisoryId": "PKSA-xnd2-hds3-4npr",
+        "packageName": "laravel/fortify",
+        "affectedVersions": "<1.44.0",
+        "title": "Fortify login timing can reveal whether an email address is registered",
+        "cve": null,
+        "link": "https://github.com/laravel/fortify/security/advisories/GHSA-72pr-vgpx-x986",
+        "reportedAt": "2026-11-25T09:21:26+00:00",
+        "sources": [
+          {
+            "name": "GitHubRepository",
+            "remoteId": "GHSA-72pr-vgpx-x986"
+          }
+        ],
+        "severity": "medium"
+      }
+    ],
     "laravel/framework": [
       {
         "advisoryId": "PKSA-t3j2-z489-s8s7",

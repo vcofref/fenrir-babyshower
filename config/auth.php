@@ -95,6 +95,8 @@ return [
     'passwords' => [
         'users' => [
             'provider' => 'users',
+            'driver' => 'cache',
+            'prefix' => 'account-password-reset:',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
             'expire' => 60,
             'throttle' => 60,
@@ -113,5 +115,6 @@ return [
     */
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
+    'absolute_session_seconds' => 28800,
 
 ];
