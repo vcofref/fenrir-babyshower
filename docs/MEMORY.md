@@ -116,6 +116,8 @@ PHPUnit fija también variables `server` porque las variables Docker prevalecía
 
 ## Próximo trabajo
 
+La revisión de integración alineó PHP con el límite de carga de la aplicación: upload_max_filesize=5M, post_max_size=8M y memoria 256M para recodificar imágenes limitadas a 24 MP. Requiere reconstruir la imagen dev al cambiar docker/php.ini.
+
 Resultado consolidado F2–F7: 39 pruebas/419 aserciones, Pint 76 archivos, build y smoke aprobados. Scheduler/worker de dev reiniciados y job ProcessEvents programado cada minuto. Commits por incremento en dev; qa/main conservan F0. F8 bloqueada por la consulta de proveedor/monto/modalidad, sin respuesta todavía; nunca simular una operación confirmada para marcarla completa.
 
 Estado más reciente: incrementos F2–F6 publicados en dev; integración F7 añade portadas/avisos/recordatorios, administración auditada, reinvitación y datos propios. Recorrido integrado básico aprobado (23 aserciones), más pruebas básicas por función. AVANCE_FASES.md consolida los pendientes históricos resueltos y las limitaciones reales. Actualizar README/plan al retomar; no asumir que los párrafos históricos F1 describen el estado completo actual.
