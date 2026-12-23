@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AccountController;
 use App\Http\Controllers\Auth\MfaController;
 use App\Http\Controllers\EventAccessController;
+use App\Http\Controllers\EventManagementController;
 use App\Http\Controllers\InvitationAccessController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -33,7 +34,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/email/verification-notification', [AccountController::class, 'resendVerification'])->middleware('throttle:challenge');
     Route::get('/verify-email/{id}/{hash}', [AccountController::class, 'verify'])->middleware(['signed', 'throttle:challenge'])->name('verification.verify');
     Route::middleware('verified')->group(function () {
-        Route::get('/dashboard', fn () => Inertia::render('Account/Dashboard'))->name('dashboard');
+        Route::get('/dashboard', [EventManagementController::class, 'index'])->name('dashboard');
+        Route::get('/events/create', [EventManagementController::class, 'create']);
+        Route::post('/events', [EventManagementController::class, 'store']);
+        Route::get('/events/{event}/edit', [EventManagementController::class, 'edit']);
+        Route::put('/events/{event}', [EventManagementController::class, 'update']);
+        Route::post('/events/{event}/publish', [EventManagementController::class, 'publish']);
+        Route::post('/events/{event}/cancel', [EventManagementController::class, 'cancel']);
         Route::get('/account/security', [MfaController::class, 'security'])->name('security');
         Route::post('/account/mfa', [MfaController::class, 'enable'])->middleware('throttle:challenge');
         Route::post('/account/mfa/confirm', [MfaController::class, 'confirm'])->middleware('throttle:challenge');

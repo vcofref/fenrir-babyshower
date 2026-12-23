@@ -26,7 +26,11 @@ class EventAccessController extends Controller
     {
         abort_unless(Gate::allows('view', $event), 404);
 
-        return Inertia::render('Events/Private', ['event' => ['title' => $event->title], 'support' => false]);
+        return Inertia::render('Events/Private', ['event' => $event->only(['title', 'description', 'location', 'instructions', 'timezone', 'status']) + [
+            'id' => (string) $event->id, 'starts_at' => $event->starts_at?->toIso8601String(),
+            'delete_at' => $event->delete_at?->toIso8601String(), 'url' => route('events.portal', $event->public_slug),
+            'owner' => (string) $event->owner_id === (string) auth()->id(),
+        ], 'support' => false]);
     }
 
     public function support(Request $request, Event $event)
