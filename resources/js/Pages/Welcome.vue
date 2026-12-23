@@ -15,7 +15,7 @@ const features = [
     <div class="app-shell landing">
         <header class="site-header">
             <Link href="/" class="brand"><BrandMark /><span>fenrir<span class="brand-caption">BABY SHOWER</span></span></Link>
-            <nav class="header-nav" aria-label="Principal"><a href="#como-funciona" class="nav-link hidden sm:inline-flex">Cómo funciona</a><Link :href="page.props.auth?.user ? '/dashboard' : '/login'" class="nav-pill">{{ page.props.auth?.user ? 'Mis eventos' : 'Iniciar sesión' }}<span aria-hidden="true">↗</span></Link></nav>
+            <nav class="header-nav" aria-label="Principal"><a href="#como-funciona" class="nav-link hidden sm:inline-flex">Cómo funciona</a><Link :href="page.props.auth?.user ? '/dashboard' : '/login'" class="header-button header-button-events">{{ page.props.auth?.user ? 'Mis eventos' : 'Iniciar sesión' }}<span aria-hidden="true">↗</span></Link></nav>
         </header>
         <main>
             <section class="hero-section">
