@@ -13,6 +13,7 @@ const rsvp = useForm({status:'confirmed', companions:0});
         <p class="my-3">{{ event.location }}</p><p class="whitespace-pre-line mb-5">{{ event.instructions }}</p>
         <p v-if="event.delete_at" class="text-sm mb-5">Eliminación: {{ new Date(event.delete_at).toLocaleString('es-CL', {timeZone: event.timezone || 'America/Santiago'}) }}</p>
         <div v-if="event.owner" class="flex flex-wrap gap-4 mb-5">
+            <Link :href="`/events/${event.id}/gifts`" class="underline">Gestionar regalos</Link>
             <Link v-if="event.status==='published'" :href="`/events/${event.id}/guests`" class="underline">Invitados y asistencia</Link>
             <Link :href="`/events/${event.id}/edit`" class="underline">Editar</Link>
             <button v-if="event.status === 'draft'" @click="action.post(`/events/${event.id}/publish`)" :disabled="action.processing" class="underline">Publicar</button>

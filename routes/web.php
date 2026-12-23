@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AccountController;
 use App\Http\Controllers\Auth\MfaController;
 use App\Http\Controllers\EventAccessController;
 use App\Http\Controllers\EventManagementController;
+use App\Http\Controllers\GiftController;
 use App\Http\Controllers\InvitationAccessController;
 use App\Http\Controllers\ParticipationController;
 use Illuminate\Http\Request;
@@ -48,6 +49,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/account/mfa/recovery-codes', [MfaController::class, 'regenerate'])->middleware('throttle:challenge');
         Route::post('/account/sessions/revoke', [AccountController::class, 'revokeSessions'])->middleware('throttle:challenge');
         Route::get('/events/{event}', [EventAccessController::class, 'show'])->name('events.show');
+        Route::get('/events/{event}/gifts', [GiftController::class, 'index']);
+        Route::post('/events/{event}/gifts', [GiftController::class, 'save']);
+        Route::post('/events/{event}/gifts/{gift}', [GiftController::class, 'save']);
+        Route::get('/events/{event}/gifts/{gift}/image', [GiftController::class, 'image']);
         Route::get('/events/{event}/guests', [ParticipationController::class, 'index']);
         Route::post('/events/{event}/invitations', [ParticipationController::class, 'invite'])->middleware('throttle:challenge');
         Route::post('/events/{event}/invitations/{invitation}/resend', [ParticipationController::class, 'resend'])->middleware('throttle:challenge');

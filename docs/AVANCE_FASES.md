@@ -9,3 +9,7 @@ Decisión de cancelación: revocar acceso inmediatamente y programar purga inmed
 ## F3 — Participación
 
 Interfaz de invitaciones individuales, reenvío con rotación del enlace, revocación, conteos y RSVP con cupos transaccionales. Compilación y pruebas de acceso aprobadas. Pendientes: cambio de contacto, recordatorios configurables y avisos de reprogramación; se implementarán con el procesamiento durable de notificaciones. No se declara F3 completa todavía.
+
+## F4 — Catálogo
+
+Fichas administrables con variantes, precio, prioridad, orden, estado e imagen privada recodificada a JPEG sin EXIF. Imágenes limitadas a 5 MB/24 megapíxeles y servidas solo tras autorización. No se descargan URLs remotas. Bloqueados ajustes incompatibles con reservas. Build/Pint y prueba básica de alta/permiso aprobados. Pendiente: advertencias de duplicados y revisión visual integral.
