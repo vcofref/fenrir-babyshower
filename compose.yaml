@@ -1,0 +1,86 @@
+name: babyshower-${DEPLOY_ENV:-dev}
+x-php: &php
+  build: .
+  image: babyshower-php:local
+  working_dir: /var/www/html
+  env_file: ${APP_ENV_FILE:-.env}
+  volumes:
+    - .:/var/www/html
+    - vendor:/var/www/html/vendor
+    - storage:/var/www/html/storage
+  restart: unless-stopped
+services:
+  app:
+    <<: *php
+    depends_on:
+      mongo-init: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, php, -r, "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  web:
+    image: nginx:1.28-alpine
+    ports: ["127.0.0.1:${APP_PORT:-8080}:80"]
+    volumes:
+      - .:/var/www/html:ro
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      app: { condition: service_healthy }
+    restart: unless-stopped
+  worker:
+    <<: *php
+    command: php artisan queue:work redis --sleep=3 --tries=3 --timeout=60
+    depends_on:
+      app: { condition: service_healthy }
+  scheduler:
+    <<: *php
+    command: php artisan schedule:work
+    depends_on:
+      app: { condition: service_healthy }
+  mongo:
+    image: mongo:7.0
+    command: [mongod, --replSet, rs0, --bind_ip_all]
+    volumes: ["mongo:/data/db"]
+    healthcheck:
+      test: [CMD, mongosh, --quiet, --eval, "quit(db.adminCommand('ping').ok ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+  mongo-init:
+    image: mongo:7.0
+    depends_on:
+      mongo: { condition: service_healthy }
+    entrypoint: [mongosh, --host, mongo:27017, --quiet, --eval]
+    command:
+      - "try { rs.status() } catch (e) { if (e.codeName === 'NotYetInitialized') { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]}) } else { throw e } }; let ready=false; for(let i=0;i<60;i++){ if(db.hello().isWritablePrimary){ready=true;break;} sleep(1000); } if(!ready) quit(1);"
+  redis:
+    image: redis:7.4-alpine
+    command: [redis-server, --appendonly, 'yes']
+    volumes: ["redis:/data"]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports: ["127.0.0.1:${MAILPIT_PORT:-8025}:8025"]
+    restart: unless-stopped
+  node:
+    image: node:22-bookworm-slim
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+      - node_modules:/var/www/html/node_modules
+    profiles: [tools]
+    command: npm run build
+volumes:
+  vendor:
+  node_modules:
+  storage:
+  mongo:
+  redis:

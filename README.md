@@ -1,0 +1,83 @@
+# Fenrir Baby Shower
+
+Webapp Laravel 11 / PHP 8.3 / Vue 3 / Inertia / MongoDB para organizar eventos privados. Estado: fundación técnica; los flujos funcionales están descritos en el [plan de trabajo](docs/PLAN_DE_TRABAJO.md) y aún deben implementarse.
+
+## Arranque con Docker (Windows / PowerShell)
+
+Requisitos: Git, Docker Desktop en modo Linux con Compose y PowerShell. No es necesario instalar PHP, Composer, Node, MongoDB o Redis en el equipo.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/start.ps1 -Environment dev
+```
+
+El script copia la plantilla si no existe, construye PHP, instala los lockfiles, genera una APP_KEY privada por entorno, compila Vue, prepara permisos/almacenamiento, inicia servicios y aplica migraciones MongoDB. Es reutilizable y conserva datos/claves. No sustituye tu `.env` previo: Compose selecciona explícitamente `environments/dev.env`.
+
+| Entorno / rama | APP_ENV | Web local | Mailpit local |
+|---|---|---|---|
+| dev | local | http://localhost:8080 | http://localhost:8025 |
+| qa | qa | http://localhost:8081 | http://localhost:8026 |
+| main | production | http://localhost:8082 | http://localhost:8027 |
+
+Para QA o simulación de producción local:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/start.ps1 -Environment qa
+powershell -ExecutionPolicy Bypass -File scripts/start.ps1 -Environment main
+```
+
+Las plantillas `environments/*.env.example` no contienen credenciales. Los archivos `*.env` efectivos se ignoran en Git. `APP_ENV` controla Laravel; `DEPLOY_ENV` identifica el entorno del producto y el nombre del proyecto Compose. `qa` y `main` desactivan debug. El código consume `config()`, evitando llamadas a `env()` fuera de configuración.
+
+## Servicios
+
+- `web`: Nginx, único acceso HTTP, limitado a loopback.
+- `app`: PHP-FPM 8.3 con extensiones MongoDB, Redis, GD, Intl y ZIP.
+- `mongo`: MongoDB 7 con replica set `rs0`; `mongo-init` inicializa o verifica el primario y termina con código 0. Su estado Exited (0) es correcto.
+- `redis`: sesiones, cache y colas, con persistencia AOF.
+- `worker`: `queue:work redis`, reintentos acotados; fallos en archivo privado `storage/logs/failed-jobs.json`.
+- `scheduler`: `schedule:work`; aún no existen tareas de cierre de eventos porque el dominio es parte del backlog.
+- `mailpit`: SMTP local capturado, sin envío a destinatarios reales.
+- `node`: herramienta efímera Node 22 para npm/Vite; los assets compilados se sirven desde Nginx.
+
+Los volúmenes de MongoDB, Redis, vendor, node_modules y storage se separan por entorno; MongoDB y Redis no publican puertos al host. El disco Laravel `local` es privado. No ejecutar `storage:link` para imágenes de eventos.
+
+Los perfiles locales comparten código/`public/build` del checkout. Para versiones diferentes simultáneas, usar clones/worktrees separados y puertos únicos. No compartir `bootstrap/cache/config.php` entre entornos: no usar `config:cache` en este checkout multiambiente.
+
+## Comandos habituales
+
+Cambiar `dev` por el entorno deseado en cada comando:
+
+```powershell
+docker compose --env-file environments/dev.env ps -a
+docker compose --env-file environments/dev.env logs --tail=100 app worker scheduler
+docker compose --env-file environments/dev.env exec -T app php artisan test
+docker compose --env-file environments/dev.env exec -T app vendor/bin/pint --test
+docker compose --env-file environments/dev.env exec -T app composer validate --strict
+docker compose --env-file environments/dev.env exec -T app php scripts/smoke.php
+docker compose --env-file environments/dev.env run --rm --no-deps node npm run build
+docker compose --env-file environments/dev.env exec -T app php artisan migrate --force
+docker compose --env-file environments/dev.env down
+```
+
+`down` conserva volúmenes. No añadir `-v` salvo que se busque eliminar explícitamente los datos locales. Después de editar variables, recrear servicios con `up -d --force-recreate`. Después de cambiar clases de jobs, reiniciar worker/scheduler.
+
+Las pruebas se aíslan en `babyshower_testing`; comprueban HTTP/Inertia, conexión Redis y commit/rollback real MongoDB. El smoke procesa un trabajo por el worker real y envía solo a Mailpit en local/qa. Las pruebas del dominio y de concurrencia se agregarán con cada fase. `/up` es salud de Laravel; no reemplaza supervisar sus dependencias. Las migraciones actuales crean users y su índice de email; no hay seeders de eventos implementados.
+
+## Git y entornos
+
+Repositorio: https://github.com/vcofref/fenrir-babyshower
+
+`feature/* -> dev -> qa -> main`, mediante pull requests. La creación de una rama no despliega servicios ni modifica automáticamente secretos. Las tres ramas parten de la misma base; los entornos se seleccionan mediante `--env-file`. Las protecciones de ramas y el despliegue remoto requieren configuración posterior de GitHub/infraestructura.
+
+## Dependencias y límite de producción
+
+Se mantuvo Laravel 11 según el contexto solicitado. Composer resolvió Laravel 11.57.2, MongoDB Laravel 5.8.2 e Inertia Laravel 2.0.28; ambos lockfiles se versionan. La primera resolución requirió `composer update -W --no-blocking` por avisos de seguridad del stack obligatorio. La excepción fue solo para ese comando; no hay desactivación global ni lista silenciosa de avisos ignorados. `composer install` reproduce el lockfile.
+
+La auditoría inicial detectó 44 avisos en dos paquetes (Laravel y su integración MongoDB): ver [reporte](docs/dependency-audit.json). `composer audit` devuelve error mientras existan estos avisos; no debe presentarse como aprobado. npm audit no detectó vulnerabilidades en la instalación inicial. Se requiere revisar/actualizar el stack antes de producción real.
+
+`main` es una simulación local con Mailpit y servicios internos sin autenticación, no una instalación productiva. El paso a Internet requiere TLS, dominios, secretos externos, autenticación de bases, imágenes de aplicación inmutables, backups/restore, proveedor transaccional, controles operativos y validación funcional/privacidad. No publicar este Compose directamente.
+
+## Documentación
+
+- [Contexto y requisitos](docs/CONTEXTO_PROYECTO_BABY_SHOWER.md)
+- [Plan detallado y criterios por fase](docs/PLAN_DE_TRABAJO.md)
+- [Validación de la primera instancia](docs/VALIDACION_INICIAL.md)
