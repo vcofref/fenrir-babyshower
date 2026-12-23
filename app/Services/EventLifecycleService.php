@@ -11,12 +11,12 @@ use App\Models\Membership;
 use App\Models\Outbox;
 use App\Models\Reservation;
 use App\Models\User;
+use App\Support\CelebrationMail;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\HtmlString;
 
 class EventLifecycleService
 {
@@ -61,8 +61,7 @@ class EventLifecycleService
                 $payload = json_decode(Crypt::decryptString($message->payload), true);
                 $message->forceFill(['status' => 'sending'])->save();
                 try {
-                    Mail::send(['html' => new HtmlString('<!doctype html><html lang="es"><body style="background:#FFF9F4;color:#213A37;font:16px Arial;padding:24px"><main style="max-width:600px;margin:auto;background:white;padding:24px"><h1>Fenrir Baby Shower</h1><p>'.nl2br(e($payload['text'])).'</p></main></body></html>'),
-                        'text' => new HtmlString($payload['text'])], [], fn ($mail) => $mail->to($payload['email'])->subject($payload['subject']));
+                    Mail::send(['html' => 'emails.message', 'text' => 'emails.message-text'], CelebrationMail::event($payload, $message->kind ?? 'thankyou'), fn ($mail) => $mail->to($payload['email'])->subject($payload['subject']));
                     $message->forceFill(['status' => 'sent', 'payload' => null])->save();
                 } catch (\Throwable $exception) {
                     $knownConnectionFailure = str_contains($exception->getMessage(), 'Connection could not be established');
@@ -103,7 +102,7 @@ class EventLifecycleService
                 }
                 foreach ($recipients as $email => $role) {
                     Outbox::firstOrCreate(['dedup_key' => hash('sha256', $ref.'|'.$email.'|closing')], [
-                        'event_ref' => $ref, 'status' => 'awaiting_purge', 'purge_at' => now()->addHours(72),
+                        'event_ref' => $ref, 'kind' => 'thankyou', 'status' => 'awaiting_purge', 'purge_at' => now()->addHours(72),
                         'payload' => Crypt::encryptString(json_encode(['email' => $email, 'subject' => $role === 'organizer' ? 'Gracias por organizar con nosotros' : 'Gracias por acompañarnos',
                             'text' => 'Gracias por participar en esta celebración. La página del evento ha finalizado su plazo y sus datos han sido eliminados. ¡Te deseamos lo mejor!'])),
                     ]);

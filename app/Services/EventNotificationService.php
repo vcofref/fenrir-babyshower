@@ -26,7 +26,7 @@ class EventNotificationService
             Outbox::firstOrCreate(['dedup_key' => hash('sha256', $event->id.'|'.$member->id.'|'.$kind.'|'.$event->starts_at->toIso8601String().'|'.($kind === 'change' ? $event->access_version : 0))], [
                 'event_ref' => hash('sha256', (string) $event->id), 'event_id' => (string) $event->id, 'membership_id' => (string) $member->id, 'kind' => $kind,
                 'status' => 'ready', 'purge_at' => now()->addHours(72), 'payload' => Crypt::encryptString(json_encode(['email' => $user->email, 'subject' => $kind === 'reminder' ? 'Recordatorio de tu celebración' : 'Actualización de tu celebración',
-                    'text' => $text.' Accede de forma privada: '.route('events.portal', $event->public_slug)])),
+                    'text' => $text, 'url' => route('events.portal', $event->public_slug)])),
             ]);
         }
     }

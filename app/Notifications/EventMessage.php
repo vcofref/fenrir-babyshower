@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Support\CelebrationMail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -21,8 +22,11 @@ class EventMessage extends Notification implements ShouldBeEncrypted, ShouldQueu
 
     public function toMail(object $notifiable): MailMessage
     {
-        $mail = (new MailMessage)->subject($this->subject)->greeting('¡Hola!')->line($this->text)->salutation('Equipo Fenrir Baby Shower');
-
-        return $this->url ? $mail->action('Acceder de forma segura', $this->url) : $mail;
+        return CelebrationMail::notification($this->subject, [
+            'heading' => 'Hay un lugar para ti en esta dulce espera.', 'eyebrow' => 'LOS MEJORES MOMENTOS SE COMPARTEN',
+            'intro' => 'Te invitamos a ser parte de una bienvenida llena de amor.', 'text' => $this->text,
+            'actionText' => 'Ver mi invitación', 'actionUrl' => $this->url,
+            'notice' => 'Esta invitación es privada. Para entrar, verifica tu cuenta y el código que recibirás en tu correo. Si no reconoces esta invitación, puedes ignorarla.',
+        ]);
     }
 }

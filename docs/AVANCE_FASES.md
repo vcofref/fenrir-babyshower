@@ -69,3 +69,9 @@ Pint y build correctos; tres pruebas básicas/64 aserciones aprobadas entre gest
 Formulario y catálogo simplificados a nombre, descripción, cantidad e imagen. Enlace opcional para proponer nombre/descripción/imagen con vista previa editable; cantidad siempre elegida por el usuario. Si falla la tienda, queda disponible la carga manual. Imágenes validadas/recodificadas y privadas al guardar; sin temporales persistidos al importar. Se mantienen reservas, recepción y purga. Descarga protegida por validaciones de destino, DNS fijado, límites y permisos; excepción explícita solicitada a la restricción histórica de descargas remotas.
 
 44 pruebas/490 aserciones, Pint y build aprobados; solo tres casos básicos nuevos. Sitios externos simulados en pruebas, sin prometer acceso a Motherna ni a cualquier tienda. Sin revisión visual automatizada. Memoria actualizada; aplicación disponible en dev y publicación solo a dev.
+
+## Plantillas de correo — 23/12/2026
+
+Correos unificados con colores pastel, Ulfito adjunto inline, mensajes cálidos, CTA, enlace alternativo, OTP destacado y versión de texto simple. Incluye verificación, recuperación, invitación/código, recordatorios/actualizaciones y cierre. Conservados enlaces, vigencias y protección de datos; HTML escapado y enlaces íntegros en plain text.
+
+Tres pruebas básicas/51 aserciones aprobadas y Pint correcto. Seis muestras enviadas exclusivamente a Mailpit, disponibles en localhost:8025; script de previsualización con bloqueo fuera de dev/local/Mailpit. Worker y scheduler reiniciados. Memoria actualizada y publicación a dev.
