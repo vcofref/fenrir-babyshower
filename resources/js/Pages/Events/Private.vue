@@ -34,6 +34,7 @@ const rsvp = useForm({status:props.rsvp?.status||'pending', companions:props.rsv
             <button :disabled="rsvp.processing" class="bg-[#25665C] text-white rounded p-3 mt-3">Guardar asistencia</button>
         </form>
         <section v-if="!support" class="mt-8"><h2 class="text-xl mb-4">Regalos que necesitamos</h2>
+            <p class="mb-4">Reserva para coordinar las unidades. La plataforma no vende ni despacha productos; puedes comprarlos donde prefieras.</p>
             <label>Categoría<select v-model="category" class="border p-3 w-full"><option value="">Todas</option><option v-for="c in [...new Set(gifts.map(g=>g.category))]" :key="c">{{c}}</option></select></label>
             <label class="flex gap-3 min-h-11 items-center"><input type="checkbox" v-model="available" /> Solo disponibles</label><label v-if="!event.owner" class="flex gap-3 min-h-11 items-center"><input type="checkbox" v-model="mine" /> Mis regalos</label>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"><GiftCard v-for="gift in visible" :key="gift.id" :gift="gift" :event="event" /></div><p v-if="!visible.length">No hay regalos para este filtro.</p>

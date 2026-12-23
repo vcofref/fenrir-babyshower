@@ -71,7 +71,7 @@ class ParticipationController extends Controller
             $event->refresh();
             abort_unless($event->status === 'published' && $event->starts_at->isFuture(), 409);
             $member = Membership::where('event_id', (string) $event->id)->where('user_id', (string) $r->user()->id)->whereNull('revoked_at')->whereNotNull('verified_at')->firstOrFail();
-            abort_if(! $event->allow_companions && $data['companions'] > 0, 422);
+            abort_if(! $event->allow_companions && $data['status'] === 'confirmed' && $data['companions'] > 0, 422);
             $before = $member->rsvp_status === 'confirmed' ? 1 + ($member->guest_count ?? 0) : 0;
             $after = $data['status'] === 'confirmed' ? 1 + $data['companions'] : 0;
             $total = ($event->expected_people ?? 0) - $before + $after;

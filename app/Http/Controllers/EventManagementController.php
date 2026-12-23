@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class EventManagementController extends Controller
@@ -59,7 +60,12 @@ class EventManagementController extends Controller
         DB::connection('mongodb')->transaction(function () use ($event, $data) {
             $event->refresh();
             abort_unless(in_array($event->status, ['draft', 'published'], true) && $event->starts_at->isFuture(), 409);
-            abort_if($data['capacity'] && $data['capacity'] < ($event->expected_people ?? 0), 422);
+            if ($data['capacity'] && $data['capacity'] < ($event->expected_people ?? 0)) {
+                throw ValidationException::withMessages(['capacity' => 'El cupo no puede ser inferior a las personas ya confirmadas.']);
+            }
+            if (! $data['allow_companions'] && Membership::where('event_id', (string) $event->id)->whereNull('revoked_at')->where('guest_count', '>', 0)->exists()) {
+                throw ValidationException::withMessages(['allow_companions' => 'Hay acompañantes confirmados. Concílialos antes de desactivar esta opción.']);
+            }
             $event->forceFill($data + ['access_version' => ($event->access_version ?? 0) + 1])->save();
             Invitation::where('event_id', (string) $event->id)->where('status', 'pending')->update(['expires_at' => $event->delete_at]);
             app(EventNotificationService::class)->enqueue($event, 'change', 'El organizador actualizó la información de la celebración. Revisa los datos antes de asistir.');

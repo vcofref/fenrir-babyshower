@@ -16,6 +16,7 @@ const submit = () => props.event ? form.put(`/events/${props.event.id}`) : form.
             <label class="block">Descripción<textarea v-model="form.description" class="border rounded-lg p-3 w-full" /></label>
             <label class="block">Instrucciones<textarea v-model="form.instructions" class="border rounded-lg p-3 w-full" /></label>
             <label class="flex gap-3 items-center min-h-11"><input type="checkbox" v-model="form.allow_companions" /> Permitir acompañantes</label>
+            <p role="alert" class="text-red-800">{{form.errors.allow_companions}}</p>
             <label class="block">Recordatorio (horas antes; 0 para desactivar)<input type="number" min="0" max="168" v-model="form.reminder_hours" class="border rounded p-3 w-full" /></label>
             <button :disabled="form.processing" class="bg-[#25665C] text-white rounded-lg p-3">Guardar evento</button>
             <Link href="/dashboard" class="ml-5 underline">Volver</Link>

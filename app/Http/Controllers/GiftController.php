@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class GiftController extends Controller
@@ -53,7 +54,8 @@ class GiftController extends Controller
             } throw $e;
         }
 
-        $duplicate = Gift::where('event_id', (string) $event->id)->where('title', $data['title'])->where('variant', $data['variant'] ?? null)->count() > 1;
+        $normalize = fn ($value) => Str::lower(preg_replace('/\s+/u', ' ', trim((string) $value)));
+        $duplicate = Gift::where('event_id', (string) $event->id)->get()->filter(fn ($g) => $normalize($g->title) === $normalize($data['title']) && $normalize($g->variant) === $normalize($data['variant'] ?? ''))->count() > 1;
 
         return back()->with('status', $duplicate ? 'Ficha guardada. Hay fichas con el mismo nombre y variante: revisa si debes consolidar sus cantidades.' : 'Ficha guardada. Las cantidades comprometidas se mantienen.');
     }
